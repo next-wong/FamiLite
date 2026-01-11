@@ -13,3 +13,5 @@ constexpr uint8_t kKeyA = 1u << 4;
 constexpr uint8_t kKeyB = 1u << 5;
 constexpr uint8_t kKeySelect = 1u << 6;
 constexpr uint8_t kKeyStart = 1u << 7;
+
+}  // namespace fam
