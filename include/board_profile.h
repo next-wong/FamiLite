@@ -32,3 +32,15 @@ constexpr int kAudioLrc = 6;
 constexpr int kAudioData = 4;
 constexpr int kAudioRate = 16000;
 constexpr bool kAudioEnabled = true;
+
+// 独立按键（低电平有效，使用内部上拉）
+constexpr int kKeyUp = 13;
+constexpr int kKeyDown = 14;
+constexpr int kKeyLeft = 8;
+constexpr int kKeyRight = 17;
+constexpr int kKeyA = 45;
+constexpr int kKeyB = 21;
+constexpr int kKeyStart = 47;
+constexpr int kKeySelect = 39;
+
+}  // namespace board
