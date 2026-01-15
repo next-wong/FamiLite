@@ -23,3 +23,14 @@ inline uint8_t* allocBig(size_t bytes) {
 #endif
   return static_cast<uint8_t*>(std::malloc(bytes));
 }
+
+inline void releaseBig(void* ptr) {
+  if (ptr == nullptr) {
+    return;
+  }
+#if defined(ESP_PLATFORM)
+  heap_caps_free(ptr);
+#else
+  std::free(ptr);
+#endif
+}
