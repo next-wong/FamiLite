@@ -34,3 +34,5 @@ inline void releaseBig(void* ptr) {
   std::free(ptr);
 #endif
 }
+
+}  // namespace fam
