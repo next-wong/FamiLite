@@ -44,3 +44,5 @@ uint8_t Pad::scan() const {
   }
   return state;
 }
+
+}  // namespace fam
