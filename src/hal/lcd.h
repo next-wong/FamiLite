@@ -23,3 +23,10 @@ class Lcd {
   void sendDataByte(uint8_t value);
   void setWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1);
   void streamPixels(int x, int y, int w, int h, const uint16_t* pixels);
+
+  SPIClass spi_;
+  SPISettings settings_;
+  uint8_t txBuf_[1024];
+};
+
+}  // namespace fam
