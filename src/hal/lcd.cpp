@@ -17,3 +17,19 @@ constexpr uint8_t kCmdRowSet = 0x2B;
 constexpr uint8_t kCmdMemoryWrite = 0x2C;
 constexpr uint8_t kCmdMadCtl = 0x36;
 constexpr uint8_t kCmdPixelFormat = 0x3A;
+
+}  // namespace
+
+Lcd::Lcd()
+    : spi_(SPI2_HOST),
+      settings_(board::kLcdSpiHz, MSBFIRST, SPI_MODE0) {}
+
+void Lcd::sendCommand(uint8_t cmd) {
+  spi_.beginTransaction(settings_);
+  digitalWrite(board::kLcdCs, LOW);
+  digitalWrite(board::kLcdDc, LOW);
+  spi_.write(cmd);
+  digitalWrite(board::kLcdDc, HIGH);
+  digitalWrite(board::kLcdCs, HIGH);
+  spi_.endTransaction();
+}
