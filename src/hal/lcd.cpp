@@ -68,3 +68,16 @@ bool Lcd::begin() {
   delay(20);
   digitalWrite(board::kLcdRst, HIGH);
   delay(20);
+
+  sendCommand(kCmdSwReset);
+  delay(30);
+  sendCommand(kCmdSleepOut);
+  delay(50);
+
+  sendCommand(kCmdPixelFormat);
+  sendDataByte(0x55);  // 16 位 RGB565
+  delay(5);
+
+  sendCommand(kCmdMadCtl);
+  sendDataByte(0x60);  // 横屏方向
+  delay(5);
