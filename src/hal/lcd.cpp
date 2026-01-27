@@ -51,3 +51,20 @@ void Lcd::sendData(const uint8_t* data, size_t length) {
   digitalWrite(board::kLcdCs, HIGH);
   spi_.endTransaction();
 }
+
+bool Lcd::begin() {
+  pinMode(board::kLcdCs, OUTPUT);
+  pinMode(board::kLcdDc, OUTPUT);
+  pinMode(board::kLcdRst, OUTPUT);
+
+  digitalWrite(board::kLcdCs, HIGH);
+  digitalWrite(board::kLcdDc, HIGH);
+
+  spi_.begin(board::kLcdSck, -1, board::kLcdMosi, board::kLcdCs);
+
+  digitalWrite(board::kLcdRst, HIGH);
+  delay(20);
+  digitalWrite(board::kLcdRst, LOW);
+  delay(20);
+  digitalWrite(board::kLcdRst, HIGH);
+  delay(20);
