@@ -81,3 +81,20 @@ bool Lcd::begin() {
   sendCommand(kCmdMadCtl);
   sendDataByte(0x60);  // 横屏方向
   delay(5);
+
+  sendCommand(kCmdInvertOn);
+  delay(10);
+  sendCommand(kCmdDisplayOn);
+  delay(50);
+
+  fill(0x0000);
+  return true;
+}
+
+void Lcd::setWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
+  const uint8_t col[4] = {
+      static_cast<uint8_t>(x0 >> 8), static_cast<uint8_t>(x0 & 0xFF),
+      static_cast<uint8_t>(x1 >> 8), static_cast<uint8_t>(x1 & 0xFF)};
+  const uint8_t row[4] = {
+      static_cast<uint8_t>(y0 >> 8), static_cast<uint8_t>(y0 & 0xFF),
+      static_cast<uint8_t>(y1 >> 8), static_cast<uint8_t>(y1 & 0xFF)};
