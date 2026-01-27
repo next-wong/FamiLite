@@ -33,3 +33,21 @@ void Lcd::sendCommand(uint8_t cmd) {
   digitalWrite(board::kLcdCs, HIGH);
   spi_.endTransaction();
 }
+
+void Lcd::sendDataByte(uint8_t value) {
+  spi_.beginTransaction(settings_);
+  digitalWrite(board::kLcdCs, LOW);
+  digitalWrite(board::kLcdDc, HIGH);
+  spi_.write(value);
+  digitalWrite(board::kLcdCs, HIGH);
+  spi_.endTransaction();
+}
+
+void Lcd::sendData(const uint8_t* data, size_t length) {
+  spi_.beginTransaction(settings_);
+  digitalWrite(board::kLcdCs, LOW);
+  digitalWrite(board::kLcdDc, HIGH);
+  spi_.writeBytes(data, static_cast<uint32_t>(length));
+  digitalWrite(board::kLcdCs, HIGH);
+  spi_.endTransaction();
+}
