@@ -113,3 +113,19 @@ void Lcd::fill(uint16_t color) {
     txBuf_[i] = hi;
     txBuf_[i + 1] = lo;
   }
+
+  setWindow(board::kPanelXOffset, 0,
+            board::kPanelXOffset + board::kPanelWidth - 1,
+            board::kPanelHeight - 1);
+
+  spi_.beginTransaction(settings_);
+  digitalWrite(board::kLcdCs, LOW);
+  digitalWrite(board::kLcdDc, HIGH);
+
+  uint32_t remaining =
+      static_cast<uint32_t>(board::kPanelWidth) * board::kPanelHeight;
+  while (remaining > 0) {
+    const uint32_t chunk = remaining > 512 ? 512 : remaining;
+    spi_.writeBytes(txBuf_, chunk * 2);
+    remaining -= chunk;
+  }
