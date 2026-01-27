@@ -98,3 +98,18 @@ void Lcd::setWindow(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
   const uint8_t row[4] = {
       static_cast<uint8_t>(y0 >> 8), static_cast<uint8_t>(y0 & 0xFF),
       static_cast<uint8_t>(y1 >> 8), static_cast<uint8_t>(y1 & 0xFF)};
+
+  sendCommand(kCmdColumnSet);
+  sendData(col, sizeof(col));
+  sendCommand(kCmdRowSet);
+  sendData(row, sizeof(row));
+  sendCommand(kCmdMemoryWrite);
+}
+
+void Lcd::fill(uint16_t color) {
+  const uint8_t hi = static_cast<uint8_t>(color >> 8);
+  const uint8_t lo = static_cast<uint8_t>(color & 0xFF);
+  for (size_t i = 0; i < sizeof(txBuf_); i += 2) {
+    txBuf_[i] = hi;
+    txBuf_[i + 1] = lo;
+  }
