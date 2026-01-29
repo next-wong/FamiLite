@@ -143,3 +143,16 @@ void Lcd::streamPixels(int x, int y, int w, int h, const uint16_t* pixels) {
   spi_.beginTransaction(settings_);
   digitalWrite(board::kLcdCs, LOW);
   digitalWrite(board::kLcdDc, HIGH);
+
+  const size_t total = static_cast<size_t>(w) * h;
+  size_t index = 0;
+  while (index < total) {
+    const size_t chunk = (total - index) > 512 ? 512 : (total - index);
+    for (size_t i = 0; i < chunk; ++i) {
+      const uint16_t pixel = pixels[index + i];
+      txBuf_[i * 2] = static_cast<uint8_t>(pixel >> 8);
+      txBuf_[i * 2 + 1] = static_cast<uint8_t>(pixel & 0xFF);
+    }
+    spi_.writeBytes(txBuf_, static_cast<uint32_t>(chunk * 2));
+    index += chunk;
+  }
