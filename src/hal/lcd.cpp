@@ -129,3 +129,17 @@ void Lcd::fill(uint16_t color) {
     spi_.writeBytes(txBuf_, chunk * 2);
     remaining -= chunk;
   }
+
+  digitalWrite(board::kLcdCs, HIGH);
+  spi_.endTransaction();
+}
+
+void Lcd::streamPixels(int x, int y, int w, int h, const uint16_t* pixels) {
+  setWindow(static_cast<uint16_t>(x + board::kPanelXOffset),
+            static_cast<uint16_t>(y),
+            static_cast<uint16_t>(x + w - 1 + board::kPanelXOffset),
+            static_cast<uint16_t>(y + h - 1));
+
+  spi_.beginTransaction(settings_);
+  digitalWrite(board::kLcdCs, LOW);
+  digitalWrite(board::kLcdDc, HIGH);
