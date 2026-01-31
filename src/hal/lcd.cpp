@@ -156,3 +156,19 @@ void Lcd::streamPixels(int x, int y, int w, int h, const uint16_t* pixels) {
     spi_.writeBytes(txBuf_, static_cast<uint32_t>(chunk * 2));
     index += chunk;
   }
+
+  digitalWrite(board::kLcdCs, HIGH);
+  spi_.endTransaction();
+}
+
+bool Lcd::blit(int x, int y, int w, int h, const uint16_t* pixels) {
+  if (pixels == nullptr || w <= 0 || h <= 0) {
+    return false;
+  }
+  if (x < 0 || y < 0 || x + w > board::kPanelWidth ||
+      y + h > board::kPanelHeight) {
+    return false;
+  }
+  streamPixels(x, y, w, h, pixels);
+  return true;
+}
