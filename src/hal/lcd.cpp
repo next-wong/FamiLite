@@ -172,3 +172,13 @@ bool Lcd::blit(int x, int y, int w, int h, const uint16_t* pixels) {
   streamPixels(x, y, w, h, pixels);
   return true;
 }
+
+void Lcd::drawGameFrame(const uint16_t* pixels) {
+  if (pixels == nullptr) {
+    return;
+  }
+  streamPixels(board::kGameX, 0, board::kGameWidth, board::kGameHeight,
+               pixels);
+}
+
+}  // namespace fam
