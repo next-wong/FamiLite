@@ -27,3 +27,9 @@ class RomStore {
 
  private:
   static std::string savePathFor(const std::string& romPath);
+
+  SPIClass sdPort_;
+  bool mounted_ = false;
+};
+
+}  // namespace fam
