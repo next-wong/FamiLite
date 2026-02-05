@@ -24,3 +24,15 @@ bool hasNesSuffix(const std::string& path) {
   char c3 = static_cast<char>(std::tolower(static_cast<unsigned char>(path[n - 1])));
   return c0 == '.' && c1 == 'n' && c2 == 'e' && c3 == 's';
 }
+
+bool lessNoCase(const std::string& a, const std::string& b) {
+  const size_t n = a.size() < b.size() ? a.size() : b.size();
+  for (size_t i = 0; i < n; ++i) {
+    const int ca = std::tolower(static_cast<unsigned char>(a[i]));
+    const int cb = std::tolower(static_cast<unsigned char>(b[i]));
+    if (ca != cb) {
+      return ca < cb;
+    }
+  }
+  return a.size() < b.size();
+}
