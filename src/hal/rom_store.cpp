@@ -36,3 +36,19 @@ bool lessNoCase(const std::string& a, const std::string& b) {
   }
   return a.size() < b.size();
 }
+
+}  // namespace
+
+RomStore::RomStore() : sdPort_(SPI3_HOST) {}
+
+bool RomStore::begin() {
+  sdPort_.begin(board::kSdSck, board::kSdMiso, board::kSdMosi, board::kSdCs);
+  mounted_ = SD.begin(board::kSdCs, sdPort_, board::kSdSpiHz);
+  return mounted_;
+}
+
+std::vector<std::string> RomStore::listRoms() const {
+  std::vector<std::string> result;
+  if (!mounted_) {
+    return result;
+  }
