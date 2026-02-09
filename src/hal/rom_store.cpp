@@ -83,3 +83,22 @@ std::vector<std::string> RomStore::listRoms() const {
     }
     dir.close();
   }
+
+  std::sort(result.begin(), result.end(), lessNoCase);
+  return result;
+}
+
+uint8_t* RomStore::loadRom(const std::string& path, size_t& outSize,
+                           std::string* error) const {
+  outSize = 0;
+  if (error) {
+    error->clear();
+  }
+
+  File file = SD.open(path.c_str(), FILE_READ);
+  if (!file) {
+    if (error) {
+      *error = "cannot open file";
+    }
+    return nullptr;
+  }
