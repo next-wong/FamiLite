@@ -52,3 +52,34 @@ std::vector<std::string> RomStore::listRoms() const {
   if (!mounted_) {
     return result;
   }
+
+  const char* dirs[] = {"/", "/roms"};
+  for (const char* dirPath : dirs) {
+    File dir = SD.open(dirPath);
+    if (!dir) {
+      continue;
+    }
+    File entry;
+    while ((entry = dir.openNextFile())) {
+      if (!entry.isDirectory()) {
+        std::string path = entry.path();
+        if (!path.empty() && path[0] != '/') {
+          path.insert(path.begin(), '/');
+        }
+        if (hasNesSuffix(path) && result.size() < 200) {
+          bool duplicate = false;
+          for (const std::string& existing : result) {
+            if (existing == path) {
+              duplicate = true;
+              break;
+            }
+          }
+          if (!duplicate) {
+            result.push_back(path);
+          }
+        }
+      }
+      entry.close();
+    }
+    dir.close();
+  }
