@@ -120,3 +120,17 @@ uint8_t* RomStore::loadRom(const std::string& path, size_t& outSize,
     }
     return nullptr;
   }
+
+  const size_t got = file.read(buffer, size);
+  file.close();
+  if (got != size) {
+    releaseBig(buffer);
+    if (error) {
+      *error = "read failed";
+    }
+    return nullptr;
+  }
+
+  outSize = size;
+  return buffer;
+}
