@@ -102,3 +102,21 @@ uint8_t* RomStore::loadRom(const std::string& path, size_t& outSize,
     }
     return nullptr;
   }
+
+  const size_t size = file.size();
+  if (size < 16) {
+    file.close();
+    if (error) {
+      *error = "file too small";
+    }
+    return nullptr;
+  }
+
+  uint8_t* buffer = allocBig(size);
+  if (buffer == nullptr) {
+    file.close();
+    if (error) {
+      *error = "out of memory";
+    }
+    return nullptr;
+  }
