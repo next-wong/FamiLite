@@ -134,3 +134,28 @@ uint8_t* RomStore::loadRom(const std::string& path, size_t& outSize,
   outSize = size;
   return buffer;
 }
+
+std::string RomStore::savePathFor(const std::string& romPath) {
+  const size_t slash = romPath.find_last_of('/');
+  const size_t dot = romPath.find_last_of('.');
+  if (dot != std::string::npos &&
+      (slash == std::string::npos || dot > slash)) {
+    return romPath.substr(0, dot) + ".sav";
+  }
+  return romPath + ".sav";
+}
+
+bool RomStore::loadBattery(const std::string& romPath, uint8_t* dst,
+                           size_t size) const {
+  if (!mounted_ || dst == nullptr || size == 0) {
+    return false;
+  }
+  const std::string path = savePathFor(romPath);
+  File file = SD.open(path.c_str(), FILE_READ);
+  if (!file) {
+    return false;
+  }
+  const size_t got = file.read(dst, size);
+  file.close();
+  return got > 0;
+}
