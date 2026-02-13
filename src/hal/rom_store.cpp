@@ -159,3 +159,18 @@ bool RomStore::loadBattery(const std::string& romPath, uint8_t* dst,
   file.close();
   return got > 0;
 }
+
+bool RomStore::saveBattery(const std::string& romPath, const uint8_t* src,
+                           size_t size) const {
+  if (!mounted_ || src == nullptr || size == 0) {
+    return false;
+  }
+  const std::string path = savePathFor(romPath);
+  File file = SD.open(path.c_str(), FILE_WRITE);
+  if (!file) {
+    return false;
+  }
+  const size_t written = file.write(src, size);
+  file.close();
+  return written == size;
+}
