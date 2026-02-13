@@ -174,3 +174,5 @@ bool RomStore::saveBattery(const std::string& romPath, const uint8_t* src,
   file.close();
   return written == size;
 }
+
+}  // namespace fam
