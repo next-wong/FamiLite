@@ -31,3 +31,5 @@ class AudioOut {
   bool ready_ = false;
   TaskHandle_t task_ = nullptr;
 };
+
+}  // namespace fam
