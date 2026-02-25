@@ -53,3 +53,17 @@ bool AudioOut::begin() {
   i2s_set_clk(I2S_NUM_0, board::kAudioRate, I2S_BITS_PER_SAMPLE_16BIT,
               I2S_CHANNEL_STEREO);
   i2s_zero_dma_buffer(I2S_NUM_0);
+
+  if (xTaskCreatePinnedToCore(taskEntry, "audio_out", 4096, this, 5, &task_,
+                              0) != pdPASS) {
+    i2s_driver_uninstall(I2S_NUM_0);
+    return false;
+  }
+
+  ready_ = true;
+  return true;
+}
+
+void AudioOut::taskEntry(void* arg) {
+  static_cast<AudioOut*>(arg)->runTask();
+}
