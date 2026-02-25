@@ -35,3 +35,21 @@ bool AudioOut::begin() {
   cfg.dma_buf_len = 256;
   cfg.use_apll = false;
   cfg.tx_desc_auto_clear = true;
+
+  i2s_pin_config_t pins = {};
+  pins.mck_io_num = I2S_PIN_NO_CHANGE;
+  pins.bck_io_num = board::kAudioBclk;
+  pins.ws_io_num = board::kAudioLrc;
+  pins.data_out_num = board::kAudioData;
+  pins.data_in_num = I2S_PIN_NO_CHANGE;
+
+  if (i2s_driver_install(I2S_NUM_0, &cfg, 0, nullptr) != ESP_OK) {
+    return false;
+  }
+  if (i2s_set_pin(I2S_NUM_0, &pins) != ESP_OK) {
+    i2s_driver_uninstall(I2S_NUM_0);
+    return false;
+  }
+  i2s_set_clk(I2S_NUM_0, board::kAudioRate, I2S_BITS_PER_SAMPLE_16BIT,
+              I2S_CHANNEL_STEREO);
+  i2s_zero_dma_buffer(I2S_NUM_0);
