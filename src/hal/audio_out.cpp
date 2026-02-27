@@ -67,3 +67,18 @@ bool AudioOut::begin() {
 void AudioOut::taskEntry(void* arg) {
   static_cast<AudioOut*>(arg)->runTask();
 }
+
+void AudioOut::runTask() {
+  int16_t mono[128];
+  int16_t stereo[256];
+
+  for (;;) {
+    const uint32_t available = (head_ - tail_) & kRingMask;
+    const size_t take = available > 128 ? 128 : available;
+    for (size_t i = 0; i < take; ++i) {
+      mono[i] = ring_[tail_];
+      tail_ = (tail_ + 1) & kRingMask;
+    }
+    for (size_t i = take; i < 128; ++i) {
+      mono[i] = 0;
+    }
