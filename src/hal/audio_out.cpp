@@ -82,3 +82,15 @@ void AudioOut::runTask() {
     for (size_t i = take; i < 128; ++i) {
       mono[i] = 0;
     }
+
+    const int32_t vol = static_cast<int32_t>(volume_);
+    for (int i = 0; i < 128; ++i) {
+      int32_t value = static_cast<int32_t>(mono[i]) * vol / 100;
+      if (value > 32767) {
+        value = 32767;
+      } else if (value < -32768) {
+        value = -32768;
+      }
+      stereo[i * 2] = static_cast<int16_t>(value);
+      stereo[i * 2 + 1] = static_cast<int16_t>(value);
+    }
