@@ -94,3 +94,22 @@ void AudioOut::runTask() {
       stereo[i * 2] = static_cast<int16_t>(value);
       stereo[i * 2 + 1] = static_cast<int16_t>(value);
     }
+
+    size_t written = 0;
+    i2s_write(I2S_NUM_0, stereo, sizeof(stereo), &written, portMAX_DELAY);
+  }
+}
+
+void AudioOut::push(const int16_t* samples, size_t count) {
+  if (!ready_ || samples == nullptr) {
+    return;
+  }
+  for (size_t i = 0; i < count; ++i) {
+    const uint32_t next = (head_ + 1) & kRingMask;
+    if (next == tail_) {
+      break;
+    }
+    ring_[head_] = samples[i];
+    head_ = next;
+  }
+}
