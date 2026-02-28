@@ -113,3 +113,9 @@ void AudioOut::push(const int16_t* samples, size_t count) {
     head_ = next;
   }
 }
+
+void AudioOut::flush() {
+  tail_ = head_;
+}
+
+}  // namespace fam
