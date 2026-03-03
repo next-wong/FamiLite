@@ -80,3 +80,5 @@ class Cpu {
   uint8_t p_ = 0x24;
   uint16_t pc_ = 0;
 };
+
+}  // namespace fam
