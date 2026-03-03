@@ -29,3 +29,20 @@ class Cpu {
   uint8_t y() const { return y_; }
   uint8_t sp() const { return sp_; }
   uint8_t status() const { return p_; }
+
+ private:
+  enum AddrMode : uint8_t {
+    kImp, kAcc, kImm, kZp, kZpX, kZpY, kAbs, kAbsX, kAbsY,
+    kIndX, kIndY, kRel, kInd
+  };
+
+  enum OpCode : uint8_t {
+    kNop, kLda, kLdx, kLdy, kSta, kStx, kSty, kTax, kTay, kTxa, kTya,
+    kTsx, kTxs, kAdc, kSbc, kAnd, kOra, kEor, kCmp, kCpx, kCpy, kBit,
+    kAsl, kLsr, kRol, kRor, kInc, kDec, kInx, kIny, kDex, kDey,
+    kClc, kSec, kCli, kSei, kClv, kCld, kSed,
+    kBcc, kBcs, kBeq, kBne, kBmi, kBpl, kBvc, kBvs,
+    kPha, kPhp, kPla, kPlp, kJmp, kJsr, kRts, kRti, kBrk,
+    kLax, kSax, kDcp, kIsc, kSlo, kRla, kSre, kRra,
+    kAnc, kAlr, kArr, kSbx
+  };
