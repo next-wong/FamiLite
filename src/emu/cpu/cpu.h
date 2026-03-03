@@ -46,3 +46,21 @@ class Cpu {
     kLax, kSax, kDcp, kIsc, kSlo, kRla, kSre, kRra,
     kAnc, kAlr, kArr, kSbx
   };
+
+  struct Entry {
+    uint8_t op;
+    uint8_t mode;
+    uint8_t cycles;
+    bool pageCross;
+  };
+
+  static void prepareTable();
+  static Entry table_[256];
+  static bool tableReady_;
+
+  uint8_t fetchByte();
+  uint16_t fetchWord();
+  uint16_t readWord(uint16_t address);
+  uint16_t readZeroPageWord(uint8_t base);
+  void pushByte(uint8_t value);
+  uint8_t popByte();
