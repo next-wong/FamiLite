@@ -64,3 +64,19 @@ class Cpu {
   uint16_t readZeroPageWord(uint8_t base);
   void pushByte(uint8_t value);
   uint8_t popByte();
+
+  void setFlag(uint8_t flag, bool on);
+  void setZeroNeg(uint8_t value);
+  void doAdc(uint8_t value);
+  void doCompare(uint8_t reg, uint8_t value);
+  void doBranch(bool taken, int8_t offset, uint32_t& cycles);
+  void doInterrupt(uint16_t vector);
+
+  CpuBus* bus_ = nullptr;
+  uint8_t a_ = 0;
+  uint8_t x_ = 0;
+  uint8_t y_ = 0;
+  uint8_t sp_ = 0xFD;
+  uint8_t p_ = 0x24;
+  uint16_t pc_ = 0;
+};
