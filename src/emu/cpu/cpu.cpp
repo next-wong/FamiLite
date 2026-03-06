@@ -26,3 +26,33 @@ void Cpu::prepareTable() {
   if (tableReady_) {
     return;
   }
+
+  for (int i = 0; i < 256; ++i) {
+    table_[i] = {static_cast<uint8_t>(kNop), static_cast<uint8_t>(kImp), 2,
+                 false};
+  }
+
+  auto put = [](uint8_t code, OpCode op, AddrMode mode, uint8_t cycles,
+                bool pageCross = false) {
+    table_[code] = {static_cast<uint8_t>(op), static_cast<uint8_t>(mode),
+                    cycles, pageCross};
+  };
+
+  // 官方指令集
+  put(0x00, kBrk, kImp, 7);
+  put(0x01, kOra, kIndX, 6);
+  put(0x05, kOra, kZp, 3);
+  put(0x06, kAsl, kZp, 5);
+  put(0x08, kPhp, kImp, 3);
+  put(0x09, kOra, kImm, 2);
+  put(0x0A, kAsl, kAcc, 2);
+  put(0x0D, kOra, kAbs, 4);
+  put(0x0E, kAsl, kAbs, 6);
+  put(0x10, kBpl, kRel, 2);
+  put(0x11, kOra, kIndY, 5, true);
+  put(0x15, kOra, kZpX, 4);
+  put(0x16, kAsl, kZpX, 6);
+  put(0x18, kClc, kImp, 2);
+  put(0x19, kOra, kAbsY, 4, true);
+  put(0x1D, kOra, kAbsX, 4, true);
+  put(0x1E, kAsl, kAbsX, 7);
