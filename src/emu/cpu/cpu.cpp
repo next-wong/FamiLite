@@ -95,3 +95,22 @@ void Cpu::prepareTable() {
   put(0x59, kEor, kAbsY, 4, true);
   put(0x5D, kEor, kAbsX, 4, true);
   put(0x5E, kLsr, kAbsX, 7);
+
+  put(0x60, kRts, kImp, 6);
+  put(0x61, kAdc, kIndX, 6);
+  put(0x65, kAdc, kZp, 3);
+  put(0x66, kRor, kZp, 5);
+  put(0x68, kPla, kImp, 4);
+  put(0x69, kAdc, kImm, 2);
+  put(0x6A, kRor, kAcc, 2);
+  put(0x6C, kJmp, kInd, 5);
+  put(0x6D, kAdc, kAbs, 4);
+  put(0x6E, kRor, kAbs, 6);
+  put(0x70, kBvs, kRel, 2);
+  put(0x71, kAdc, kIndY, 5, true);
+  put(0x75, kAdc, kZpX, 4);
+  put(0x76, kRor, kZpX, 6);
+  put(0x78, kSei, kImp, 2);
+  put(0x79, kAdc, kAbsY, 4, true);
+  put(0x7D, kAdc, kAbsX, 4, true);
+  put(0x7E, kRor, kAbsX, 7);
