@@ -198,3 +198,20 @@ void Cpu::prepareTable() {
   put(0xF9, kSbc, kAbsY, 4, true);
   put(0xFD, kSbc, kAbsX, 4, true);
   put(0xFE, kInc, kAbsX, 7);
+
+  // 常见非官方指令
+  put(0x03, kSlo, kIndX, 8);
+  put(0x07, kSlo, kZp, 5);
+  put(0x0F, kSlo, kAbs, 6);
+  put(0x13, kSlo, kIndY, 8);
+  put(0x17, kSlo, kZpX, 6);
+  put(0x1B, kSlo, kAbsY, 7);
+  put(0x1F, kSlo, kAbsX, 7);
+
+  put(0x23, kRla, kIndX, 8);
+  put(0x27, kRla, kZp, 5);
+  put(0x2F, kRla, kAbs, 6);
+  put(0x33, kRla, kIndY, 8);
+  put(0x37, kRla, kZpX, 6);
+  put(0x3B, kRla, kAbsY, 7);
+  put(0x3F, kRla, kAbsX, 7);
