@@ -177,3 +177,24 @@ void Cpu::prepareTable() {
   put(0xD9, kCmp, kAbsY, 4, true);
   put(0xDD, kCmp, kAbsX, 4, true);
   put(0xDE, kDec, kAbsX, 7);
+
+  put(0xE0, kCpx, kImm, 2);
+  put(0xE1, kSbc, kIndX, 6);
+  put(0xE4, kCpx, kZp, 3);
+  put(0xE5, kSbc, kZp, 3);
+  put(0xE6, kInc, kZp, 5);
+  put(0xE8, kInx, kImp, 2);
+  put(0xE9, kSbc, kImm, 2);
+  put(0xEA, kNop, kImp, 2);
+  put(0xEB, kSbc, kImm, 2);
+  put(0xEC, kCpx, kAbs, 4);
+  put(0xED, kSbc, kAbs, 4);
+  put(0xEE, kInc, kAbs, 6);
+  put(0xF0, kBeq, kRel, 2);
+  put(0xF1, kSbc, kIndY, 5, true);
+  put(0xF5, kSbc, kZpX, 4);
+  put(0xF6, kInc, kZpX, 6);
+  put(0xF8, kSed, kImp, 2);
+  put(0xF9, kSbc, kAbsY, 4, true);
+  put(0xFD, kSbc, kAbsX, 4, true);
+  put(0xFE, kInc, kAbsX, 7);
