@@ -260,3 +260,39 @@ void Cpu::prepareTable() {
   put(0xF7, kIsc, kZpX, 6);
   put(0xFB, kIsc, kAbsY, 7);
   put(0xFF, kIsc, kAbsX, 7);
+
+  put(0x0B, kAnc, kImm, 2);
+  put(0x2B, kAnc, kImm, 2);
+  put(0x4B, kAlr, kImm, 2);
+  put(0x6B, kArr, kImm, 2);
+  put(0xCB, kSbx, kImm, 2);
+
+  // 非官方 NOP 变体
+  put(0x1A, kNop, kImp, 2);
+  put(0x3A, kNop, kImp, 2);
+  put(0x5A, kNop, kImp, 2);
+  put(0x7A, kNop, kImp, 2);
+  put(0xDA, kNop, kImp, 2);
+  put(0xFA, kNop, kImp, 2);
+  put(0x80, kNop, kImm, 2);
+  put(0x82, kNop, kImm, 2);
+  put(0x89, kNop, kImm, 2);
+  put(0xC2, kNop, kImm, 2);
+  put(0xE2, kNop, kImm, 2);
+  put(0x04, kNop, kZp, 3);
+  put(0x44, kNop, kZp, 3);
+  put(0x64, kNop, kZp, 3);
+  put(0x14, kNop, kZpX, 4);
+  put(0x34, kNop, kZpX, 4);
+  put(0x54, kNop, kZpX, 4);
+  put(0x74, kNop, kZpX, 4);
+  put(0xD4, kNop, kZpX, 4);
+  put(0xF4, kNop, kZpX, 4);
+  put(0x0C, kNop, kAbs, 4);
+  put(0x1C, kNop, kAbsX, 4, true);
+  put(0x3C, kNop, kAbsX, 4, true);
+  put(0x5C, kNop, kAbsX, 4, true);
+  put(0x7C, kNop, kAbsX, 4, true);
+  put(0xDC, kNop, kAbsX, 4, true);
+  put(0xFC, kNop, kAbsX, 4, true);
+  put(0x9C, kNop, kAbsX, 5);
