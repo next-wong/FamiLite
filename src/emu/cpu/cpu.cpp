@@ -309,3 +309,15 @@ void Cpu::prepareTable() {
 uint8_t Cpu::fetchByte() {
   return bus_->read(pc_++);
 }
+
+uint16_t Cpu::fetchWord() {
+  uint16_t lo = fetchByte();
+  uint16_t hi = fetchByte();
+  return static_cast<uint16_t>(lo | (hi << 8));
+}
+
+uint16_t Cpu::readWord(uint16_t address) {
+  uint16_t lo = bus_->read(address);
+  uint16_t hi = bus_->read(static_cast<uint16_t>(address + 1));
+  return static_cast<uint16_t>(lo | (hi << 8));
+}
