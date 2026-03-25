@@ -321,3 +321,19 @@ uint16_t Cpu::readWord(uint16_t address) {
   uint16_t hi = bus_->read(static_cast<uint16_t>(address + 1));
   return static_cast<uint16_t>(lo | (hi << 8));
 }
+
+uint16_t Cpu::readZeroPageWord(uint8_t base) {
+  uint16_t lo = bus_->read(base);
+  uint16_t hi = bus_->read(static_cast<uint8_t>(base + 1));
+  return static_cast<uint16_t>(lo | (hi << 8));
+}
+
+void Cpu::pushByte(uint8_t value) {
+  bus_->write(static_cast<uint16_t>(0x0100 | sp_), value);
+  --sp_;
+}
+
+uint8_t Cpu::popByte() {
+  ++sp_;
+  return bus_->read(static_cast<uint16_t>(0x0100 | sp_));
+}
