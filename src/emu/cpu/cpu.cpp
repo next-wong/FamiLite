@@ -296,3 +296,16 @@ void Cpu::prepareTable() {
   put(0xDC, kNop, kAbsX, 4, true);
   put(0xFC, kNop, kAbsX, 4, true);
   put(0x9C, kNop, kAbsX, 5);
+  put(0x9E, kNop, kAbsY, 5);
+  put(0x8B, kNop, kImm, 2);
+  put(0x93, kNop, kIndY, 6);
+  put(0x9B, kNop, kAbsY, 5);
+  put(0x9F, kNop, kAbsY, 5);
+  put(0xBB, kNop, kAbsY, 4, true);
+
+  tableReady_ = true;
+}
+
+uint8_t Cpu::fetchByte() {
+  return bus_->read(pc_++);
+}
