@@ -337,3 +337,19 @@ uint8_t Cpu::popByte() {
   ++sp_;
   return bus_->read(static_cast<uint16_t>(0x0100 | sp_));
 }
+
+void Cpu::setFlag(uint8_t flag, bool on) {
+  if (on) {
+    p_ |= flag;
+  } else {
+    p_ &= static_cast<uint8_t>(~flag);
+  }
+}
+
+void Cpu::setZeroNeg(uint8_t value) {
+  p_ &= static_cast<uint8_t>(~(kFlagZ | kFlagN));
+  if (value == 0) {
+    p_ |= kFlagZ;
+  }
+  p_ |= static_cast<uint8_t>(value & kFlagN);
+}
