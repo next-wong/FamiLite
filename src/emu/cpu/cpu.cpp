@@ -353,3 +353,18 @@ void Cpu::setZeroNeg(uint8_t value) {
   }
   p_ |= static_cast<uint8_t>(value & kFlagN);
 }
+
+void Cpu::doAdc(uint8_t value) {
+  uint16_t sum = static_cast<uint16_t>(a_) + value + ((p_ & kFlagC) ? 1 : 0);
+  uint8_t result = static_cast<uint8_t>(sum);
+  bool overflow = ((~(a_ ^ value) & (a_ ^ result)) & 0x80) != 0;
+  setFlag(kFlagC, sum > 0xFF);
+  setFlag(kFlagV, overflow);
+  a_ = result;
+  setZeroNeg(a_);
+}
+
+void Cpu::doCompare(uint8_t reg, uint8_t value) {
+  setFlag(kFlagC, reg >= value);
+  setZeroNeg(static_cast<uint8_t>(reg - value));
+}
