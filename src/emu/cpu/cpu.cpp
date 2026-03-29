@@ -380,3 +380,24 @@ void Cpu::doBranch(bool taken, int8_t offset, uint32_t& cycles) {
   }
   pc_ = target;
 }
+
+void Cpu::doInterrupt(uint16_t vector) {
+  pushByte(static_cast<uint8_t>(pc_ >> 8));
+  pushByte(static_cast<uint8_t>(pc_ & 0xFF));
+  pushByte(static_cast<uint8_t>((p_ | kFlagU) & ~kFlagB));
+  setFlag(kFlagI, true);
+  pc_ = readWord(vector);
+  bus_->advance(7);
+}
+
+void Cpu::reset() {
+  a_ = 0;
+  x_ = 0;
+  y_ = 0;
+  sp_ = 0xFD;
+  p_ = static_cast<uint8_t>(kFlagI | kFlagU);
+  pc_ = bus_ ? readWord(0xFFFC) : 0;
+  if (bus_) {
+    bus_->advance(7);
+  }
+}
