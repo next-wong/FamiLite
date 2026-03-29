@@ -368,3 +368,15 @@ void Cpu::doCompare(uint8_t reg, uint8_t value) {
   setFlag(kFlagC, reg >= value);
   setZeroNeg(static_cast<uint8_t>(reg - value));
 }
+
+void Cpu::doBranch(bool taken, int8_t offset, uint32_t& cycles) {
+  if (!taken) {
+    return;
+  }
+  ++cycles;
+  uint16_t target = static_cast<uint16_t>(pc_ + offset);
+  if ((target & 0xFF00) != (pc_ & 0xFF00)) {
+    ++cycles;
+  }
+  pc_ = target;
+}
