@@ -401,3 +401,18 @@ void Cpu::reset() {
     bus_->advance(7);
   }
 }
+
+void Cpu::step() {
+  if (!bus_) {
+    return;
+  }
+  prepareTable();
+
+  if (bus_->takeNmi()) {
+    doInterrupt(0xFFFA);
+    return;
+  }
+  if (!(p_ & kFlagI) && bus_->irqActive()) {
+    doInterrupt(0xFFFE);
+    return;
+  }
