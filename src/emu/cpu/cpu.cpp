@@ -416,3 +416,39 @@ void Cpu::step() {
     doInterrupt(0xFFFE);
     return;
   }
+
+  const uint8_t opcode = fetchByte();
+  const Entry in = table_[opcode];
+  uint32_t cycles = in.cycles;
+  uint16_t addr = 0;
+  int8_t rel = 0;
+  bool crossed = false;
+
+  switch (in.mode) {
+    case kImp:
+    case kAcc:
+      break;
+    case kImm:
+      addr = pc_++;
+      break;
+    case kZp:
+      addr = fetchByte();
+      break;
+    case kZpX:
+      addr = static_cast<uint16_t>((fetchByte() + x_) & 0xFF);
+      break;
+    case kZpY:
+      addr = static_cast<uint16_t>((fetchByte() + y_) & 0xFF);
+      break;
+    case kAbs:
+      addr = fetchWord();
+      break;
+    case kAbsX: {
+      uint16_t base = fetchWord();
+      addr = static_cast<uint16_t>(base + x_);
+      crossed = (base & 0xFF00) != (addr & 0xFF00);
+      break;
+    }
+    case kAbsY: {
+      uint16_t base = fetchWord();
+      addr = static_cast<uint16_t>(base + y_);
