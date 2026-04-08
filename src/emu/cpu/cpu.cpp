@@ -452,3 +452,24 @@ void Cpu::step() {
     case kAbsY: {
       uint16_t base = fetchWord();
       addr = static_cast<uint16_t>(base + y_);
+      crossed = (base & 0xFF00) != (addr & 0xFF00);
+      break;
+    }
+    case kIndX: {
+      uint8_t zp = static_cast<uint8_t>(fetchByte() + x_);
+      addr = readZeroPageWord(zp);
+      break;
+    }
+    case kIndY: {
+      uint16_t base = readZeroPageWord(fetchByte());
+      addr = static_cast<uint16_t>(base + y_);
+      crossed = (base & 0xFF00) != (addr & 0xFF00);
+      break;
+    }
+    case kRel:
+      rel = static_cast<int8_t>(fetchByte());
+      break;
+    case kInd:
+      addr = fetchWord();
+      break;
+  }
