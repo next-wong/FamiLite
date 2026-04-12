@@ -544,3 +544,21 @@ void Cpu::step() {
     case kBit: {
       uint8_t v = bus_->read(addr);
       setFlag(kFlagZ, (a_ & v) == 0);
+      setFlag(kFlagV, (v & 0x40) != 0);
+      setFlag(kFlagN, (v & 0x80) != 0);
+      break;
+    }
+
+    // 写入类
+    case kSta:
+      bus_->write(addr, a_);
+      break;
+    case kStx:
+      bus_->write(addr, x_);
+      break;
+    case kSty:
+      bus_->write(addr, y_);
+      break;
+    case kSax:
+      bus_->write(addr, static_cast<uint8_t>(a_ & x_));
+      break;
