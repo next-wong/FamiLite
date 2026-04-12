@@ -473,3 +473,40 @@ void Cpu::step() {
       addr = fetchWord();
       break;
   }
+
+  if (in.pageCross && crossed) {
+    ++cycles;
+  }
+
+  switch (in.op) {
+    case kNop:
+      break;
+
+    // 读取类
+    case kLda: {
+      uint8_t v = bus_->read(addr);
+      a_ = v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kLdx: {
+      uint8_t v = bus_->read(addr);
+      x_ = v;
+      setZeroNeg(x_);
+      break;
+    }
+    case kLdy: {
+      uint8_t v = bus_->read(addr);
+      y_ = v;
+      setZeroNeg(y_);
+      break;
+    }
+    case kLax: {
+      uint8_t v = bus_->read(addr);
+      a_ = v;
+      x_ = v;
+      setZeroNeg(v);
+      break;
+    }
+    case kOra: {
+      uint8_t v = bus_->read(addr);
