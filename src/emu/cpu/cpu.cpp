@@ -510,3 +510,37 @@ void Cpu::step() {
     }
     case kOra: {
       uint8_t v = bus_->read(addr);
+      a_ |= v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kAnd: {
+      uint8_t v = bus_->read(addr);
+      a_ &= v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kEor: {
+      uint8_t v = bus_->read(addr);
+      a_ ^= v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kAdc:
+      doAdc(bus_->read(addr));
+      break;
+    case kSbc:
+      doAdc(static_cast<uint8_t>(~bus_->read(addr)));
+      break;
+    case kCmp:
+      doCompare(a_, bus_->read(addr));
+      break;
+    case kCpx:
+      doCompare(x_, bus_->read(addr));
+      break;
+    case kCpy:
+      doCompare(y_, bus_->read(addr));
+      break;
+    case kBit: {
+      uint8_t v = bus_->read(addr);
+      setFlag(kFlagZ, (a_ & v) == 0);
