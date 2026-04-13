@@ -607,3 +607,28 @@ void Cpu::step() {
         default:
           break;
       }
+
+      setZeroNeg(v);
+      if (in.mode == kAcc) {
+        a_ = v;
+      } else {
+        bus_->write(addr, v);
+      }
+      break;
+    }
+    case kInx:
+      x_ = static_cast<uint8_t>(x_ + 1);
+      setZeroNeg(x_);
+      break;
+    case kIny:
+      y_ = static_cast<uint8_t>(y_ + 1);
+      setZeroNeg(y_);
+      break;
+    case kDex:
+      x_ = static_cast<uint8_t>(x_ - 1);
+      setZeroNeg(x_);
+      break;
+    case kDey:
+      y_ = static_cast<uint8_t>(y_ - 1);
+      setZeroNeg(y_);
+      break;
