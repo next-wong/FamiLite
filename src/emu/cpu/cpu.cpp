@@ -562,3 +562,17 @@ void Cpu::step() {
     case kSax:
       bus_->write(addr, static_cast<uint8_t>(a_ & x_));
       break;
+
+    // 移位与增减
+    case kAsl:
+    case kLsr:
+    case kRol:
+    case kRor:
+    case kInc:
+    case kDec: {
+      uint8_t v;
+      if (in.mode == kAcc) {
+        v = a_;
+      } else {
+        v = bus_->read(addr);
+      }
