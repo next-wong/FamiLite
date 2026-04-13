@@ -576,3 +576,34 @@ void Cpu::step() {
       } else {
         v = bus_->read(addr);
       }
+
+      switch (in.op) {
+        case kAsl:
+          setFlag(kFlagC, (v & 0x80) != 0);
+          v = static_cast<uint8_t>(v << 1);
+          break;
+        case kLsr:
+          setFlag(kFlagC, (v & 0x01) != 0);
+          v = static_cast<uint8_t>(v >> 1);
+          break;
+        case kRol: {
+          uint8_t carryIn = (p_ & kFlagC) ? 1 : 0;
+          setFlag(kFlagC, (v & 0x80) != 0);
+          v = static_cast<uint8_t>((v << 1) | carryIn);
+          break;
+        }
+        case kRor: {
+          uint8_t carryIn = (p_ & kFlagC) ? 0x80 : 0;
+          setFlag(kFlagC, (v & 0x01) != 0);
+          v = static_cast<uint8_t>((v >> 1) | carryIn);
+          break;
+        }
+        case kInc:
+          v = static_cast<uint8_t>(v + 1);
+          break;
+        case kDec:
+          v = static_cast<uint8_t>(v - 1);
+          break;
+        default:
+          break;
+      }
