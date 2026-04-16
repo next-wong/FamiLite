@@ -657,3 +657,26 @@ void Cpu::step() {
     case kTxs:
       sp_ = x_;
       break;
+
+    // 标志位
+    case kClc:
+      setFlag(kFlagC, false);
+      break;
+    case kSec:
+      setFlag(kFlagC, true);
+      break;
+    case kCli:
+      setFlag(kFlagI, false);
+      break;
+    case kSei:
+      setFlag(kFlagI, true);
+      break;
+    case kClv:
+      setFlag(kFlagV, false);
+      break;
+    case kCld:
+      setFlag(kFlagD, false);
+      break;
+    case kSed:
+      setFlag(kFlagD, true);
+      break;
