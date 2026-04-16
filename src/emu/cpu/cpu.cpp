@@ -680,3 +680,29 @@ void Cpu::step() {
     case kSed:
       setFlag(kFlagD, true);
       break;
+
+    // 分支
+    case kBcc:
+      doBranch(!(p_ & kFlagC), rel, cycles);
+      break;
+    case kBcs:
+      doBranch((p_ & kFlagC) != 0, rel, cycles);
+      break;
+    case kBeq:
+      doBranch((p_ & kFlagZ) != 0, rel, cycles);
+      break;
+    case kBne:
+      doBranch(!(p_ & kFlagZ), rel, cycles);
+      break;
+    case kBmi:
+      doBranch((p_ & kFlagN) != 0, rel, cycles);
+      break;
+    case kBpl:
+      doBranch(!(p_ & kFlagN), rel, cycles);
+      break;
+    case kBvc:
+      doBranch(!(p_ & kFlagV), rel, cycles);
+      break;
+    case kBvs:
+      doBranch((p_ & kFlagV) != 0, rel, cycles);
+      break;
