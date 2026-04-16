@@ -632,3 +632,28 @@ void Cpu::step() {
       y_ = static_cast<uint8_t>(y_ - 1);
       setZeroNeg(y_);
       break;
+
+    // 寄存器传送
+    case kTax:
+      x_ = a_;
+      setZeroNeg(x_);
+      break;
+    case kTay:
+      y_ = a_;
+      setZeroNeg(y_);
+      break;
+    case kTxa:
+      a_ = x_;
+      setZeroNeg(a_);
+      break;
+    case kTya:
+      a_ = y_;
+      setZeroNeg(a_);
+      break;
+    case kTsx:
+      x_ = sp_;
+      setZeroNeg(x_);
+      break;
+    case kTxs:
+      sp_ = x_;
+      break;
