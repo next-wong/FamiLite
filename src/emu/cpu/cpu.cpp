@@ -706,3 +706,38 @@ void Cpu::step() {
     case kBvs:
       doBranch((p_ & kFlagV) != 0, rel, cycles);
       break;
+
+    // 栈与流程控制
+    case kPha:
+      pushByte(a_);
+      break;
+    case kPhp:
+      pushByte(static_cast<uint8_t>(p_ | kFlagB | kFlagU));
+      break;
+    case kPla:
+      a_ = popByte();
+      setZeroNeg(a_);
+      break;
+    case kPlp:
+      p_ = static_cast<uint8_t>((popByte() & ~kFlagB) | kFlagU);
+      break;
+    case kJmp:
+      if (in.mode == kInd) {
+        uint8_t lo = bus_->read(addr);
+        uint8_t hi = bus_->read(
+            static_cast<uint16_t>((addr & 0xFF00) | ((addr + 1) & 0x00FF)));
+        pc_ = static_cast<uint16_t>(lo | (hi << 8));
+      } else {
+        pc_ = addr;
+      }
+      break;
+    case kJsr: {
+      uint16_t ret = static_cast<uint16_t>(pc_ - 1);
+      pushByte(static_cast<uint8_t>(ret >> 8));
+      pushByte(static_cast<uint8_t>(ret & 0xFF));
+      pc_ = addr;
+      break;
+    }
+    case kRts: {
+      uint16_t lo = popByte();
+      uint16_t hi = popByte();
