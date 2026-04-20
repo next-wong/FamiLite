@@ -741,3 +741,22 @@ void Cpu::step() {
     case kRts: {
       uint16_t lo = popByte();
       uint16_t hi = popByte();
+      pc_ = static_cast<uint16_t>((lo | (hi << 8)) + 1);
+      break;
+    }
+    case kRti: {
+      p_ = static_cast<uint8_t>((popByte() & ~kFlagB) | kFlagU);
+      uint16_t lo = popByte();
+      uint16_t hi = popByte();
+      pc_ = static_cast<uint16_t>(lo | (hi << 8));
+      break;
+    }
+    case kBrk: {
+      ++pc_;
+      pushByte(static_cast<uint8_t>(pc_ >> 8));
+      pushByte(static_cast<uint8_t>(pc_ & 0xFF));
+      pushByte(static_cast<uint8_t>(p_ | kFlagB | kFlagU));
+      setFlag(kFlagI, true);
+      pc_ = readWord(0xFFFE);
+      break;
+    }
