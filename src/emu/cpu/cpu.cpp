@@ -845,3 +845,8 @@ void Cpu::step() {
       break;
     }
   }
+
+  bus_->advance(cycles);
+}
+
+}  // namespace fam
