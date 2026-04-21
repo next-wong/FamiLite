@@ -829,3 +829,19 @@ void Cpu::step() {
     case kArr: {
       uint8_t v = bus_->read(addr);
       a_ &= v;
+      uint8_t carryIn = (p_ & kFlagC) ? 0x80 : 0;
+      a_ = static_cast<uint8_t>((a_ >> 1) | carryIn);
+      setZeroNeg(a_);
+      setFlag(kFlagC, (a_ & 0x40) != 0);
+      setFlag(kFlagV, ((a_ >> 6) ^ (a_ >> 5)) & 1);
+      break;
+    }
+    case kSbx: {
+      uint8_t v = bus_->read(addr);
+      uint8_t ax = static_cast<uint8_t>(a_ & x_);
+      setFlag(kFlagC, ax >= v);
+      x_ = static_cast<uint8_t>(ax - v);
+      setZeroNeg(x_);
+      break;
+    }
+  }
