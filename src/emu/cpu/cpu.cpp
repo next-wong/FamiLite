@@ -760,3 +760,38 @@ void Cpu::step() {
       pc_ = readWord(0xFFFE);
       break;
     }
+
+    // 组合型非官方指令
+    case kDcp: {
+      uint8_t v = static_cast<uint8_t>(bus_->read(addr) - 1);
+      bus_->write(addr, v);
+      doCompare(a_, v);
+      break;
+    }
+    case kIsc: {
+      uint8_t v = static_cast<uint8_t>(bus_->read(addr) + 1);
+      bus_->write(addr, v);
+      doAdc(static_cast<uint8_t>(~v));
+      break;
+    }
+    case kSlo: {
+      uint8_t v = bus_->read(addr);
+      setFlag(kFlagC, (v & 0x80) != 0);
+      v = static_cast<uint8_t>(v << 1);
+      bus_->write(addr, v);
+      a_ |= v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kRla: {
+      uint8_t v = bus_->read(addr);
+      uint8_t carryIn = (p_ & kFlagC) ? 1 : 0;
+      setFlag(kFlagC, (v & 0x80) != 0);
+      v = static_cast<uint8_t>((v << 1) | carryIn);
+      bus_->write(addr, v);
+      a_ &= v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kSre: {
+      uint8_t v = bus_->read(addr);
