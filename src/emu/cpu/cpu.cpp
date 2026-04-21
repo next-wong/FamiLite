@@ -795,3 +795,37 @@ void Cpu::step() {
     }
     case kSre: {
       uint8_t v = bus_->read(addr);
+      setFlag(kFlagC, (v & 0x01) != 0);
+      v = static_cast<uint8_t>(v >> 1);
+      bus_->write(addr, v);
+      a_ ^= v;
+      setZeroNeg(a_);
+      break;
+    }
+    case kRra: {
+      uint8_t v = bus_->read(addr);
+      uint8_t carryIn = (p_ & kFlagC) ? 0x80 : 0;
+      setFlag(kFlagC, (v & 0x01) != 0);
+      v = static_cast<uint8_t>((v >> 1) | carryIn);
+      bus_->write(addr, v);
+      doAdc(v);
+      break;
+    }
+    case kAnc: {
+      uint8_t v = bus_->read(addr);
+      a_ &= v;
+      setZeroNeg(a_);
+      setFlag(kFlagC, (a_ & 0x80) != 0);
+      break;
+    }
+    case kAlr: {
+      uint8_t v = bus_->read(addr);
+      a_ &= v;
+      setFlag(kFlagC, (a_ & 0x01) != 0);
+      a_ = static_cast<uint8_t>(a_ >> 1);
+      setZeroNeg(a_);
+      break;
+    }
+    case kArr: {
+      uint8_t v = bus_->read(addr);
+      a_ &= v;
