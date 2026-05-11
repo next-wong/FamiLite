@@ -32,3 +32,15 @@ class Ppu {
     uint8_t hi;
     bool zero;
   };
+
+  uint8_t readMem(uint16_t address);
+  void writeMem(uint16_t address, uint8_t value);
+  uint8_t readPalette(uint16_t address) const;
+  void writePalette(uint16_t address, uint8_t value);
+  uint16_t mapNametable(uint16_t address) const;
+  void updateNmi();
+  void reloadVertical();
+  void incrementY();
+  void renderLine(int y);
+  void fillLine(int y, uint16_t color);
+  void tickDot();
