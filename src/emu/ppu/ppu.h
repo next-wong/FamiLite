@@ -44,3 +44,19 @@ class Ppu {
   void renderLine(int y);
   void fillLine(int y, uint16_t color);
   void tickDot();
+
+  Cart* cart_ = nullptr;
+  uint16_t* fb_ = nullptr;
+
+  uint8_t ctrl_ = 0;
+  uint8_t mask_ = 0;
+  uint8_t ioLatch_ = 0;
+  uint8_t oamAddr_ = 0;
+  uint8_t readBuf_ = 0;
+
+  bool vblank_ = false;
+  bool sprite0_ = false;
+  bool overflow_ = false;
+  bool nmiLine_ = false;
+  bool writeLatch_ = false;
+  bool scrollDirty_ = false;
