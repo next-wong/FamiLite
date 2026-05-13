@@ -60,3 +60,19 @@ class Ppu {
   bool nmiLine_ = false;
   bool writeLatch_ = false;
   bool scrollDirty_ = false;
+
+  uint16_t v_ = 0;
+  uint16_t t_ = 0;
+  uint8_t fineX_ = 0;
+
+  uint8_t scrollFineY_ = 0;
+  uint8_t scrollCoarseY_ = 0;
+  uint8_t scrollNtY_ = 0;
+
+  int scanline_ = 0;
+  int dot_ = 0;
+  uint32_t frameCount_ = 0;
+
+  uint8_t vram_[2048];
+  uint8_t oam_[256];
+  uint8_t palette_[32];
