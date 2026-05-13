@@ -76,3 +76,11 @@ class Ppu {
   uint8_t vram_[2048];
   uint8_t oam_[256];
   uint8_t palette_[32];
+
+  uint8_t bgPix_[256];
+  uint8_t bgPal_[256];
+  Sprite sprites_[8];
+  int spriteCount_ = 0;
+};
+
+}  // namespace fam
