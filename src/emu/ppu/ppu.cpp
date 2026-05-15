@@ -36,3 +36,20 @@ Ppu::Ppu() {
   std::memset(bgPix_, 0, sizeof(bgPix_));
   std::memset(bgPal_, 0, sizeof(bgPal_));
 }
+
+Ppu::~Ppu() {
+  releaseBig(fb_);
+  fb_ = nullptr;
+}
+
+bool Ppu::init() {
+  if (fb_ == nullptr) {
+    fb_ = reinterpret_cast<uint16_t*>(allocBig(
+        static_cast<size_t>(kScreenW) * kScreenH * sizeof(uint16_t)));
+  }
+  if (fb_ == nullptr) {
+    return false;
+  }
+  std::memset(fb_, 0, static_cast<size_t>(kScreenW) * kScreenH * sizeof(uint16_t));
+  return true;
+}
