@@ -18,3 +18,21 @@ inline uint8_t reverseByte(uint8_t b) {
   b = static_cast<uint8_t>(((b & 0xAA) >> 1) | ((b & 0x55) << 1));
   return b;
 }
+
+inline uint8_t paletteSlot(uint16_t address) {
+  uint8_t idx = static_cast<uint8_t>(address & 0x1F);
+  if ((idx & 0x13) == 0x10) {
+    idx = static_cast<uint8_t>(idx & ~0x10);
+  }
+  return idx;
+}
+
+}  // namespace
+
+Ppu::Ppu() {
+  std::memset(vram_, 0, sizeof(vram_));
+  std::memset(oam_, 0, sizeof(oam_));
+  std::memset(palette_, 0, sizeof(palette_));
+  std::memset(bgPix_, 0, sizeof(bgPix_));
+  std::memset(bgPal_, 0, sizeof(bgPal_));
+}
