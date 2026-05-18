@@ -53,3 +53,26 @@ bool Ppu::init() {
   std::memset(fb_, 0, static_cast<size_t>(kScreenW) * kScreenH * sizeof(uint16_t));
   return true;
 }
+
+void Ppu::reset() {
+  ctrl_ = 0;
+  mask_ = 0;
+  ioLatch_ = 0;
+  oamAddr_ = 0;
+  readBuf_ = 0;
+  vblank_ = false;
+  sprite0_ = false;
+  overflow_ = false;
+  nmiLine_ = false;
+  writeLatch_ = false;
+  scrollDirty_ = false;
+  v_ = 0;
+  t_ = 0;
+  fineX_ = 0;
+  scrollFineY_ = 0;
+  scrollCoarseY_ = 0;
+  scrollNtY_ = 0;
+  scanline_ = 0;
+  dot_ = 0;
+  frameCount_ = 0;
+  spriteCount_ = 0;
