@@ -76,3 +76,17 @@ void Ppu::reset() {
   dot_ = 0;
   frameCount_ = 0;
   spriteCount_ = 0;
+
+  std::memset(vram_, 0, sizeof(vram_));
+  std::memset(oam_, 0, sizeof(oam_));
+  std::memset(palette_, 0x0F, sizeof(palette_));
+  std::memset(bgPix_, 0, sizeof(bgPix_));
+  std::memset(bgPal_, 0, sizeof(bgPal_));
+  if (fb_ != nullptr) {
+    std::memset(fb_, 0, static_cast<size_t>(kScreenW) * kScreenH * sizeof(uint16_t));
+  }
+}
+
+void Ppu::updateNmi() {
+  nmiLine_ = vblank_ && ((ctrl_ & 0x80) != 0);
+}
