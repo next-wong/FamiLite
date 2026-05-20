@@ -90,3 +90,24 @@ void Ppu::reset() {
 void Ppu::updateNmi() {
   nmiLine_ = vblank_ && ((ctrl_ & 0x80) != 0);
 }
+
+uint16_t Ppu::mapNametable(uint16_t address) const {
+  const uint16_t a = static_cast<uint16_t>(address & 0x0FFF);
+  uint16_t index = 0;
+  const Mirroring mode = cart_ ? cart_->mirroring() : Mirroring::Vertical;
+  switch (mode) {
+    case Mirroring::Horizontal:
+      index = static_cast<uint16_t>((a >> 11) & 1);
+      break;
+    case Mirroring::Vertical:
+      index = static_cast<uint16_t>((a >> 10) & 1);
+      break;
+    case Mirroring::Single0:
+      index = 0;
+      break;
+    case Mirroring::Single1:
+      index = 1;
+      break;
+  }
+  return static_cast<uint16_t>((index << 10) | (a & 0x03FF));
+}
