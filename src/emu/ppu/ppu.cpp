@@ -111,3 +111,16 @@ uint16_t Ppu::mapNametable(uint16_t address) const {
   }
   return static_cast<uint16_t>((index << 10) | (a & 0x03FF));
 }
+
+uint8_t Ppu::readPalette(uint16_t address) const {
+  const uint8_t slot = paletteSlot(address);
+  uint8_t value = static_cast<uint8_t>(palette_[slot] & 0x3F);
+  if (mask_ & 0x01) {
+    value = static_cast<uint8_t>(value & 0x30);
+  }
+  return value;
+}
+
+void Ppu::writePalette(uint16_t address, uint8_t value) {
+  palette_[paletteSlot(address)] = static_cast<uint8_t>(value & 0x3F);
+}
