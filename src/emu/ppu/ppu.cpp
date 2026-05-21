@@ -124,3 +124,14 @@ uint8_t Ppu::readPalette(uint16_t address) const {
 void Ppu::writePalette(uint16_t address, uint8_t value) {
   palette_[paletteSlot(address)] = static_cast<uint8_t>(value & 0x3F);
 }
+
+uint8_t Ppu::readMem(uint16_t address) {
+  address = static_cast<uint16_t>(address & 0x3FFF);
+  if (address < 0x2000) {
+    return cart_ ? cart_->readChr(address) : 0;
+  }
+  if (address < 0x3F00) {
+    return vram_[mapNametable(address)];
+  }
+  return readPalette(address);
+}
