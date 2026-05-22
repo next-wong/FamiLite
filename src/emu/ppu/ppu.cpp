@@ -135,3 +135,18 @@ uint8_t Ppu::readMem(uint16_t address) {
   }
   return readPalette(address);
 }
+
+void Ppu::writeMem(uint16_t address, uint8_t value) {
+  address = static_cast<uint16_t>(address & 0x3FFF);
+  if (address < 0x2000) {
+    if (cart_) {
+      cart_->writeChr(address, value);
+    }
+    return;
+  }
+  if (address < 0x3F00) {
+    vram_[mapNametable(address)] = value;
+    return;
+  }
+  writePalette(address, value);
+}
