@@ -150,3 +150,38 @@ void Ppu::writeMem(uint16_t address, uint8_t value) {
   }
   writePalette(address, value);
 }
+
+uint8_t Ppu::readRegister(uint16_t reg) {
+  switch (reg & 0x07) {
+    case 2: {
+      uint8_t value = static_cast<uint8_t>(ioLatch_ & 0x1F);
+      if (vblank_) {
+        value |= 0x80;
+      }
+      if (sprite0_) {
+        value |= 0x40;
+      }
+      if (overflow_) {
+        value |= 0x20;
+      }
+      vblank_ = false;
+      writeLatch_ = false;
+      updateNmi();
+      return value;
+    }
+    case 4:
+      return oam_[oamAddr_];
+    case 7: {
+      uint8_t value = 0;
+      const uint16_t address = static_cast<uint16_t>(v_ & 0x3FFF);
+      if (address >= 0x3F00) {
+        value = readPalette(address);
+        readBuf_ = readMem(static_cast<uint16_t>(v_ - 0x1000));
+      } else {
+        value = readBuf_;
+        readBuf_ = readMem(v_);
+      }
+      const uint16_t step = (ctrl_ & 0x04) ? 32 : 1;
+      v_ = static_cast<uint16_t>((v_ + step) & 0x7FFF);
+      return value;
+    }
