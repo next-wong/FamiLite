@@ -185,3 +185,38 @@ uint8_t Ppu::readRegister(uint16_t reg) {
       v_ = static_cast<uint16_t>((v_ + step) & 0x7FFF);
       return value;
     }
+    default:
+      return ioLatch_;
+  }
+}
+
+void Ppu::writeRegister(uint16_t reg, uint8_t value) {
+  ioLatch_ = value;
+  switch (reg & 0x07) {
+    case 0:
+      ctrl_ = value;
+      t_ = static_cast<uint16_t>((t_ & 0xF3FF) | ((value & 0x03) << 10));
+      updateNmi();
+      break;
+    case 1:
+      mask_ = value;
+      break;
+    case 3:
+      oamAddr_ = value;
+      break;
+    case 4:
+      oam_[oamAddr_++] = value;
+      break;
+    case 5:
+      if (!writeLatch_) {
+        t_ = static_cast<uint16_t>((t_ & 0x7FE0) | (value >> 3));
+        fineX_ = static_cast<uint8_t>(value & 0x07);
+        writeLatch_ = true;
+      } else {
+        t_ = static_cast<uint16_t>((t_ & 0x0C1F) |
+                                   ((value & 0x07) << 12) |
+                                   ((value & 0xF8) << 2));
+        writeLatch_ = false;
+        scrollDirty_ = true;
+      }
+      break;
