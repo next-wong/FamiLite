@@ -220,3 +220,24 @@ void Ppu::writeRegister(uint16_t reg, uint8_t value) {
         scrollDirty_ = true;
       }
       break;
+    case 6:
+      if (!writeLatch_) {
+        t_ = static_cast<uint16_t>((t_ & 0x00FF) | ((value & 0x3F) << 8));
+        writeLatch_ = true;
+      } else {
+        t_ = static_cast<uint16_t>((t_ & 0xFF00) | value);
+        v_ = t_;
+        writeLatch_ = false;
+        scrollDirty_ = true;
+      }
+      break;
+    case 7: {
+      writeMem(v_, value);
+      const uint16_t step = (ctrl_ & 0x04) ? 32 : 1;
+      v_ = static_cast<uint16_t>((v_ + step) & 0x7FFF);
+      break;
+    }
+    default:
+      break;
+  }
+}
