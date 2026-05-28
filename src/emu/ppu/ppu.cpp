@@ -241,3 +241,29 @@ void Ppu::writeRegister(uint16_t reg, uint8_t value) {
       break;
   }
 }
+
+void Ppu::writeOamDma(uint8_t value) {
+  oam_[oamAddr_++] = value;
+}
+
+void Ppu::reloadVertical() {
+  scrollFineY_ = static_cast<uint8_t>((t_ >> 12) & 0x07);
+  scrollCoarseY_ = static_cast<uint8_t>((t_ >> 5) & 0x1F);
+  scrollNtY_ = static_cast<uint8_t>((t_ >> 11) & 0x01);
+}
+
+void Ppu::incrementY() {
+  if (scrollFineY_ < 7) {
+    ++scrollFineY_;
+    return;
+  }
+  scrollFineY_ = 0;
+  if (scrollCoarseY_ == 29) {
+    scrollCoarseY_ = 0;
+    scrollNtY_ ^= 1;
+  } else if (scrollCoarseY_ == 31) {
+    scrollCoarseY_ = 0;
+  } else {
+    ++scrollCoarseY_;
+  }
+}
