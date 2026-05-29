@@ -267,3 +267,15 @@ void Ppu::incrementY() {
     ++scrollCoarseY_;
   }
 }
+
+void Ppu::fillLine(int y, uint16_t color) {
+  uint16_t* row = fb_ + static_cast<size_t>(y) * kScreenW;
+  for (int x = 0; x < kScreenW; ++x) {
+    row[x] = color;
+  }
+}
+
+void Ppu::renderLine(int y) {
+  if (fb_ == nullptr) {
+    return;
+  }
