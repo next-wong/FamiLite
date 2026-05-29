@@ -279,3 +279,15 @@ void Ppu::renderLine(int y) {
   if (fb_ == nullptr) {
     return;
   }
+
+  const bool showBg = (mask_ & 0x08) != 0;
+  const bool showSp = (mask_ & 0x10) != 0;
+
+  if (!showBg && !showSp) {
+    uint8_t raw = static_cast<uint8_t>(palette_[0] & 0x3F);
+    if (mask_ & 0x01) {
+      raw = static_cast<uint8_t>(raw & 0x30);
+    }
+    fillLine(y, kPalette565[raw]);
+    return;
+  }
