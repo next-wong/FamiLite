@@ -291,3 +291,19 @@ void Ppu::renderLine(int y) {
     fillLine(y, kPalette565[raw]);
     return;
   }
+
+  // 背景：按扫描线取 33 个瓦片覆盖 256 像素
+  if (showBg) {
+    const uint8_t baseCoarseX = static_cast<uint8_t>(t_ & 0x1F);
+    const uint8_t baseNtX = static_cast<uint8_t>((t_ >> 10) & 0x01);
+    const uint16_t bgPatternBase = (ctrl_ & 0x10) ? 0x1000 : 0x0000;
+
+    for (int col = 0; col < 33; ++col) {
+      const int worldCol = static_cast<int>(baseCoarseX) + col;
+      const uint8_t ntX = static_cast<uint8_t>(baseNtX ^ ((worldCol >> 5) & 1));
+      const uint8_t cx = static_cast<uint8_t>(worldCol & 0x1F);
+
+      const uint16_t ntAddr = static_cast<uint16_t>(
+          0x2000 | (scrollNtY_ << 11) | (ntX << 10) |
+          (scrollCoarseY_ << 5) | cx);
+      const uint8_t tile = readMem(ntAddr);
