@@ -307,3 +307,16 @@ void Ppu::renderLine(int y) {
           0x2000 | (scrollNtY_ << 11) | (ntX << 10) |
           (scrollCoarseY_ << 5) | cx);
       const uint8_t tile = readMem(ntAddr);
+
+      const uint16_t atAddr = static_cast<uint16_t>(
+          0x23C0 | (scrollNtY_ << 11) | (ntX << 10) |
+          ((scrollCoarseY_ >> 2) << 3) | (cx >> 2));
+      const uint8_t attr = readMem(atAddr);
+      const uint8_t shift = static_cast<uint8_t>(
+          ((scrollCoarseY_ & 2) << 1) | (cx & 2));
+      const uint8_t pal = static_cast<uint8_t>((attr >> shift) & 0x03);
+
+      const uint16_t patAddr = static_cast<uint16_t>(
+          bgPatternBase | (tile << 4) | scrollFineY_);
+      const uint8_t lo = readMem(patAddr);
+      const uint8_t hi = readMem(static_cast<uint16_t>(patAddr + 8));
