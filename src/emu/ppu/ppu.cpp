@@ -320,3 +320,20 @@ void Ppu::renderLine(int y) {
           bgPatternBase | (tile << 4) | scrollFineY_);
       const uint8_t lo = readMem(patAddr);
       const uint8_t hi = readMem(static_cast<uint16_t>(patAddr + 8));
+
+      for (int j = 0; j < 8; ++j) {
+        const int x = col * 8 + j - fineX_;
+        if (x < 0 || x >= kScreenW) {
+          continue;
+        }
+        const uint8_t bit = static_cast<uint8_t>(7 - j);
+        const uint8_t pixel = static_cast<uint8_t>(
+            ((lo >> bit) & 1) | (((hi >> bit) & 1) << 1));
+        bgPix_[x] = pixel;
+        bgPal_[x] = pal;
+      }
+    }
+  } else {
+    std::memset(bgPix_, 0, sizeof(bgPix_));
+    std::memset(bgPal_, 0, sizeof(bgPal_));
+  }
