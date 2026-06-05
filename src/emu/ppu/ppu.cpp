@@ -352,3 +352,20 @@ void Ppu::renderLine(int y) {
         overflow_ = true;
         break;
       }
+
+      uint8_t row = static_cast<uint8_t>(y - top);
+      const uint8_t tile = oam_[i * 4 + 1];
+      const uint8_t attr = oam_[i * 4 + 2];
+      if (attr & 0x80) {
+        row = static_cast<uint8_t>(height - 1 - row);
+      }
+
+      uint16_t table = 0;
+      uint8_t tileIndex = tile;
+      if (height == 16) {
+        table = (tile & 0x01) ? 0x1000 : 0x0000;
+        tileIndex = static_cast<uint8_t>((tile & 0xFE) + (row >= 8 ? 1 : 0));
+        row = static_cast<uint8_t>(row & 0x07);
+      } else {
+        table = (ctrl_ & 0x08) ? 0x1000 : 0x0000;
+      }
