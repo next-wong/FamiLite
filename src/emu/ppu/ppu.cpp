@@ -337,3 +337,18 @@ void Ppu::renderLine(int y) {
     std::memset(bgPix_, 0, sizeof(bgPix_));
     std::memset(bgPal_, 0, sizeof(bgPal_));
   }
+
+  // 精灵：为当前扫描线挑选最多 8 个精灵
+  spriteCount_ = 0;
+  if (showSp) {
+    const int height = (ctrl_ & 0x20) ? 16 : 8;
+    for (int i = 0; i < 64; ++i) {
+      const uint8_t oy = oam_[i * 4 + 0];
+      const int top = static_cast<int>(oy) + 1;
+      if (y < top || y >= top + height) {
+        continue;
+      }
+      if (spriteCount_ >= 8) {
+        overflow_ = true;
+        break;
+      }
