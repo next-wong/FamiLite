@@ -369,3 +369,21 @@ void Ppu::renderLine(int y) {
       } else {
         table = (ctrl_ & 0x08) ? 0x1000 : 0x0000;
       }
+
+      const uint16_t addr = static_cast<uint16_t>(
+          table | (static_cast<uint16_t>(tileIndex) << 4) | row);
+      uint8_t lo = readMem(addr);
+      uint8_t hi = readMem(static_cast<uint16_t>(addr + 8));
+      if (attr & 0x40) {
+        lo = reverseByte(lo);
+        hi = reverseByte(hi);
+      }
+
+      Sprite& s = sprites_[spriteCount_++];
+      s.x = oam_[i * 4 + 3];
+      s.attr = attr;
+      s.lo = lo;
+      s.hi = hi;
+      s.zero = (i == 0);
+    }
+  }
