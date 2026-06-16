@@ -387,3 +387,15 @@ void Ppu::renderLine(int y) {
       s.zero = (i == 0);
     }
   }
+
+  uint16_t* row = fb_ + static_cast<size_t>(y) * kScreenW;
+  const bool bgLeft = (mask_ & 0x02) != 0;
+  const bool spLeft = (mask_ & 0x04) != 0;
+  const bool gray = (mask_ & 0x01) != 0;
+
+  for (int x = 0; x < kScreenW; ++x) {
+    uint8_t bp = bgPix_[x];
+    uint8_t bpal = bgPal_[x];
+    if (!showBg || (x < 8 && !bgLeft)) {
+      bp = 0;
+    }
