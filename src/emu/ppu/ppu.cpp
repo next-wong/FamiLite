@@ -399,3 +399,27 @@ void Ppu::renderLine(int y) {
     if (!showBg || (x < 8 && !bgLeft)) {
       bp = 0;
     }
+
+    int chosen = -1;
+    uint8_t spColor = 0;
+    if (showSp) {
+      for (int i = 0; i < spriteCount_; ++i) {
+        const Sprite& s = sprites_[i];
+        const int dx = x - static_cast<int>(s.x);
+        if (dx < 0 || dx >= 8) {
+          continue;
+        }
+        const uint8_t bit = static_cast<uint8_t>(7 - dx);
+        const uint8_t pixel = static_cast<uint8_t>(
+            ((s.lo >> bit) & 1) | (((s.hi >> bit) & 1) << 1));
+        if (pixel == 0) {
+          continue;
+        }
+        if (x < 8 && !spLeft) {
+          break;
+        }
+        chosen = i;
+        spColor = pixel;
+        break;
+      }
+    }
