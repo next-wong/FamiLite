@@ -423,3 +423,17 @@ void Ppu::renderLine(int y) {
         break;
       }
     }
+
+    if (chosen >= 0 && sprites_[chosen].zero && bp != 0 && showBg && showSp &&
+        x != 255) {
+      sprite0_ = true;
+    }
+
+    uint8_t colorIndex = 0;
+    if (chosen >= 0 &&
+        (!(sprites_[chosen].attr & 0x20) || bp == 0)) {
+      colorIndex = static_cast<uint8_t>(
+          0x10 | ((sprites_[chosen].attr & 0x03) << 2) | spColor);
+    } else if (bp != 0) {
+      colorIndex = static_cast<uint8_t>((bpal << 2) | bp);
+    }
