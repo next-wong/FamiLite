@@ -437,3 +437,24 @@ void Ppu::renderLine(int y) {
     } else if (bp != 0) {
       colorIndex = static_cast<uint8_t>((bpal << 2) | bp);
     }
+
+    uint8_t raw = static_cast<uint8_t>(palette_[colorIndex] & 0x3F);
+    if (gray) {
+      raw = static_cast<uint8_t>(raw & 0x30);
+    }
+    row[x] = kPalette565[raw];
+  }
+}
+
+void Ppu::tickDot() {
+  if (scanline_ == 261 && dot_ == 0) {
+    reloadVertical();
+    scrollDirty_ = false;
+  } else if (scanline_ < kScreenH && dot_ == 0) {
+    if (scrollDirty_) {
+      reloadVertical();
+      scrollDirty_ = false;
+    }
+    renderLine(scanline_);
+    incrementY();
+  }
