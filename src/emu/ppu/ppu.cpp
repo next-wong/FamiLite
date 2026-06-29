@@ -470,3 +470,14 @@ void Ppu::tickDot() {
     overflow_ = false;
     updateNmi();
   }
+
+  ++dot_;
+  if (dot_ >= 341) {
+    dot_ = 0;
+    ++scanline_;
+    if (scanline_ >= 262) {
+      scanline_ = 0;
+      ++frameCount_;
+    }
+  }
+}
