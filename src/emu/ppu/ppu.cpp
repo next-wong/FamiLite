@@ -481,3 +481,11 @@ void Ppu::tickDot() {
     }
   }
 }
+
+void Ppu::step(uint32_t dots) {
+  while (dots-- > 0) {
+    tickDot();
+  }
+}
+
+}  // namespace fam
