@@ -458,3 +458,15 @@ void Ppu::tickDot() {
     renderLine(scanline_);
     incrementY();
   }
+
+  if (scanline_ == 241 && dot_ == 1) {
+    if (!vblank_) {
+      vblank_ = true;
+      updateNmi();
+    }
+  } else if (scanline_ == 261 && dot_ == 1) {
+    vblank_ = false;
+    sprite0_ = false;
+    overflow_ = false;
+    updateNmi();
+  }
