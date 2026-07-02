@@ -14,3 +14,35 @@ class Apu {
   void reset();
   void setSampleRate(uint32_t rate) { sampleRate_ = rate; }
   void advance(uint32_t cpuCycles);
+
+  void write(uint16_t reg, uint8_t value);
+  uint8_t readStatus();
+
+  bool irqActive() const { return frameIrq_ && !irqInhibit_; }
+
+  const int16_t* samples() const { return sampleBuf_; }
+  uint16_t sampleCount() const { return sampleCount_; }
+  void clearSamples() { sampleCount_ = 0; }
+
+ private:
+  struct Pulse {
+    bool enabled = false;
+    uint8_t duty = 0;
+    bool halt = false;
+    bool constantVolume = false;
+    uint8_t volume = 0;
+    bool sweepEnable = false;
+    uint8_t sweepPeriod = 0;
+    bool sweepNegate = false;
+    uint8_t sweepShift = 0;
+    bool sweepReload = false;
+    uint16_t period = 0;
+    uint16_t timer = 0;
+    uint8_t dutyPos = 0;
+    uint8_t length = 0;
+    uint8_t lengthLoad = 0;
+    uint8_t envCounter = 0;
+    uint8_t envDivider = 0;
+    bool envStart = false;
+    uint8_t sweepCounter = 0;
+  };
