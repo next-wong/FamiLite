@@ -46,3 +46,16 @@ class Apu {
     bool envStart = false;
     uint8_t sweepCounter = 0;
   };
+
+  struct Triangle {
+    bool enabled = false;
+    bool control = false;
+    uint8_t linearLoad = 0;
+    uint8_t linearCounter = 0;
+    bool linearReload = false;
+    uint16_t period = 0;
+    uint16_t timer = 0;
+    uint8_t seqPos = 0;
+    uint8_t length = 0;
+    uint8_t lengthLoad = 0;
+  };
