@@ -75,3 +75,16 @@ class Apu {
     uint8_t envDivider = 0;
     bool envStart = false;
   };
+
+  void tickCpuCycle();
+  void tickApuCycle();
+  void clockQuarterFrame();
+  void clockHalfFrame();
+  void clockEnvelope(Pulse& p);
+  void clockEnvelopeNoise(Noise& n);
+  void clockSweep(Pulse& p);
+  void emitSample();
+
+  uint8_t pulseOutput(const Pulse& p) const;
+  uint8_t triangleOutput() const;
+  uint8_t noiseOutput() const;
