@@ -59,3 +59,19 @@ class Apu {
     uint8_t length = 0;
     uint8_t lengthLoad = 0;
   };
+
+  struct Noise {
+    bool enabled = false;
+    bool halt = false;
+    bool constantVolume = false;
+    uint8_t volume = 0;
+    bool mode = false;
+    uint16_t period = 4;
+    uint16_t timer = 0;
+    uint16_t lfsr = 1;
+    uint8_t length = 0;
+    uint8_t lengthLoad = 0;
+    uint8_t envCounter = 0;
+    uint8_t envDivider = 0;
+    bool envStart = false;
+  };
