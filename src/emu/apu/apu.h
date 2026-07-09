@@ -88,3 +88,16 @@ class Apu {
   uint8_t pulseOutput(const Pulse& p) const;
   uint8_t triangleOutput() const;
   uint8_t noiseOutput() const;
+
+  static const uint8_t kLengthTable[32];
+  static const uint16_t kNoisePeriod[16];
+  static const uint8_t kTriangleSeq[32];
+
+  uint32_t sampleRate_ = 16000;
+  uint32_t sampleAcc_ = 0;
+  uint32_t frameCycle_ = 0;
+  bool halfCycle_ = false;
+  bool fiveStep_ = false;
+  bool irqInhibit_ = false;
+  bool frameIrq_ = false;
+  int32_t dc_ = 0;
