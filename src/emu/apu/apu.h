@@ -101,3 +101,15 @@ class Apu {
   bool irqInhibit_ = false;
   bool frameIrq_ = false;
   int32_t dc_ = 0;
+
+  Pulse pulse1_;
+  Pulse pulse2_;
+  Triangle triangle_;
+  Noise noise_;
+
+  static constexpr int kMaxSamples = 1024;
+  int16_t sampleBuf_[kMaxSamples];
+  uint16_t sampleCount_ = 0;
+};
+
+}  // namespace fam
