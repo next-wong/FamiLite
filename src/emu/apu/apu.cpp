@@ -33,3 +33,28 @@ void Apu::reset() {
   frameIrq_ = false;
   dc_ = 0;
   sampleCount_ = 0;
+
+  pulse1_ = Pulse();
+  pulse2_ = Pulse();
+  triangle_ = Triangle();
+  noise_ = Noise();
+  std::memset(sampleBuf_, 0, sizeof(sampleBuf_));
+}
+
+void Apu::clockEnvelope(Pulse& p) {
+  if (p.envStart) {
+    p.envStart = false;
+    p.envCounter = 15;
+    p.envDivider = p.volume;
+  } else if (p.envDivider > 0) {
+    --p.envDivider;
+  }
+  if (p.envDivider == 0) {
+    p.envDivider = p.volume;
+    if (p.envCounter > 0) {
+      --p.envCounter;
+    } else if (p.halt) {
+      p.envCounter = 15;
+    }
+  }
+}
