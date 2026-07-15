@@ -58,3 +58,21 @@ void Apu::clockEnvelope(Pulse& p) {
     }
   }
 }
+
+void Apu::clockEnvelopeNoise(Noise& n) {
+  if (n.envStart) {
+    n.envStart = false;
+    n.envCounter = 15;
+    n.envDivider = n.volume;
+  } else if (n.envDivider > 0) {
+    --n.envDivider;
+  }
+  if (n.envDivider == 0) {
+    n.envDivider = n.volume;
+    if (n.envCounter > 0) {
+      --n.envCounter;
+    } else if (n.halt) {
+      n.envCounter = 15;
+    }
+  }
+}
