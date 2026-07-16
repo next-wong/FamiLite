@@ -96,3 +96,18 @@ void Apu::clockSweep(Pulse& p) {
     p.sweepCounter = p.sweepPeriod;
   }
 }
+
+void Apu::clockQuarterFrame() {
+  clockEnvelope(pulse1_);
+  clockEnvelope(pulse2_);
+  clockEnvelopeNoise(noise_);
+
+  if (triangle_.linearReload) {
+    triangle_.linearCounter = triangle_.linearLoad;
+  } else if (triangle_.linearCounter > 0) {
+    --triangle_.linearCounter;
+  }
+  if (!triangle_.control) {
+    triangle_.linearReload = false;
+  }
+}
