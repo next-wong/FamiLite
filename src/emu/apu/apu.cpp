@@ -128,3 +128,15 @@ void Apu::clockHalfFrame() {
   clockSweep(pulse1_);
   clockSweep(pulse2_);
 }
+
+void Apu::tickApuCycle() {
+  auto tickPulseTimer = [](Pulse& p) {
+    if (p.timer == 0) {
+      p.timer = p.period;
+      p.dutyPos = static_cast<uint8_t>((p.dutyPos + 1) & 0x07);
+    } else {
+      --p.timer;
+    }
+  };
+  tickPulseTimer(pulse1_);
+  tickPulseTimer(pulse2_);
