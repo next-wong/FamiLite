@@ -111,3 +111,20 @@ void Apu::clockQuarterFrame() {
     triangle_.linearReload = false;
   }
 }
+
+void Apu::clockHalfFrame() {
+  if (!pulse1_.halt && pulse1_.length > 0) {
+    --pulse1_.length;
+  }
+  if (!pulse2_.halt && pulse2_.length > 0) {
+    --pulse2_.length;
+  }
+  if (!triangle_.control && triangle_.length > 0) {
+    --triangle_.length;
+  }
+  if (!noise_.halt && noise_.length > 0) {
+    --noise_.length;
+  }
+  clockSweep(pulse1_);
+  clockSweep(pulse2_);
+}
