@@ -76,3 +76,23 @@ void Apu::clockEnvelopeNoise(Noise& n) {
     }
   }
 }
+
+void Apu::clockSweep(Pulse& p) {
+  if (p.sweepReload) {
+    p.sweepCounter = p.sweepPeriod;
+    p.sweepReload = false;
+  } else if (p.sweepCounter > 0) {
+    --p.sweepCounter;
+  }
+
+  if (p.sweepCounter == 0 && p.sweepEnable && p.sweepShift > 0) {
+    const int change = p.period >> p.sweepShift;
+    const int target = p.sweepNegate
+                           ? static_cast<int>(p.period) - change - 1
+                           : static_cast<int>(p.period) + change;
+    if (target >= 0 && target <= 0x07FF && p.period >= 8) {
+      p.period = static_cast<uint16_t>(target);
+    }
+    p.sweepCounter = p.sweepPeriod;
+  }
+}
