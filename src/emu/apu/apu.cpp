@@ -140,3 +140,18 @@ void Apu::tickApuCycle() {
   };
   tickPulseTimer(pulse1_);
   tickPulseTimer(pulse2_);
+
+  if (triangle_.timer == 0) {
+    triangle_.timer = triangle_.period;
+    triangle_.seqPos = static_cast<uint8_t>((triangle_.seqPos + 1) & 0x1F);
+  } else {
+    --triangle_.timer;
+  }
+
+  ++frameCycle_;
+  if (frameCycle_ == 7457 || frameCycle_ == 22371) {
+    clockQuarterFrame();
+  }
+  if (frameCycle_ == 14913) {
+    clockHalfFrame();
+  }
