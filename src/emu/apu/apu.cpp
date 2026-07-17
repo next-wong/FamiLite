@@ -155,3 +155,23 @@ void Apu::tickApuCycle() {
   if (frameCycle_ == 14913) {
     clockHalfFrame();
   }
+
+  if (fiveStep_) {
+    if (frameCycle_ == 37281) {
+      clockHalfFrame();
+    }
+    if (frameCycle_ >= 37282) {
+      frameCycle_ = 0;
+    }
+  } else {
+    if (frameCycle_ == 29829) {
+      clockHalfFrame();
+      if (!irqInhibit_) {
+        frameIrq_ = true;
+      }
+    }
+    if (frameCycle_ >= 29830) {
+      frameCycle_ = 0;
+    }
+  }
+}
