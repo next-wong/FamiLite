@@ -175,3 +175,18 @@ void Apu::tickApuCycle() {
     }
   }
 }
+
+void Apu::tickCpuCycle() {
+  // 噪声定时器以 CPU 时钟递减
+  if (noise_.timer == 0) {
+    noise_.timer = static_cast<uint16_t>(noise_.period - 1);
+    const uint16_t tap = noise_.mode
+                             ? static_cast<uint16_t>(noise_.lfsr >> 6)
+                             : static_cast<uint16_t>(noise_.lfsr >> 1);
+    const uint16_t feedback =
+        static_cast<uint16_t>((noise_.lfsr & 1) ^ (tap & 1));
+    noise_.lfsr = static_cast<uint16_t>(
+        (noise_.lfsr >> 1) | (feedback << 14));
+  } else {
+    --noise_.timer;
+  }
