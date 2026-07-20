@@ -190,3 +190,15 @@ void Apu::tickCpuCycle() {
   } else {
     --noise_.timer;
   }
+
+  halfCycle_ = !halfCycle_;
+  if (halfCycle_) {
+    tickApuCycle();
+  }
+
+  sampleAcc_ += sampleRate_;
+  if (sampleAcc_ >= kCpuClock) {
+    sampleAcc_ -= kCpuClock;
+    emitSample();
+  }
+}
