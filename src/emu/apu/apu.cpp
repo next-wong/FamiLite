@@ -202,3 +202,17 @@ void Apu::tickCpuCycle() {
     emitSample();
   }
 }
+
+void Apu::advance(uint32_t cpuCycles) {
+  for (uint32_t i = 0; i < cpuCycles; ++i) {
+    tickCpuCycle();
+  }
+}
+
+uint8_t Apu::pulseOutput(const Pulse& p) const {
+  if (!p.enabled || p.length == 0) {
+    return 0;
+  }
+  if (p.period < 8) {
+    return 0;
+  }
