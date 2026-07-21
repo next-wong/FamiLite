@@ -216,3 +216,22 @@ uint8_t Apu::pulseOutput(const Pulse& p) const {
   if (p.period < 8) {
     return 0;
   }
+
+  const int change = p.period >> p.sweepShift;
+  const int target = p.sweepNegate
+                         ? static_cast<int>(p.period) - change - 1
+                         : static_cast<int>(p.period) + change;
+  if (target > 0x07FF) {
+    return 0;
+  }
+
+  static const uint8_t kDuty[4][8] = {
+      {0, 1, 0, 0, 0, 0, 0, 0},
+      {0, 1, 1, 0, 0, 0, 0, 0},
+      {0, 1, 1, 1, 1, 0, 0, 0},
+      {1, 0, 0, 1, 1, 1, 1, 1}};
+  if (kDuty[p.duty & 0x03][p.dutyPos & 0x07] == 0) {
+    return 0;
+  }
+  return p.constantVolume ? p.volume : p.envCounter;
+}
