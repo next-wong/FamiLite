@@ -235,3 +235,14 @@ uint8_t Apu::pulseOutput(const Pulse& p) const {
   }
   return p.constantVolume ? p.volume : p.envCounter;
 }
+
+uint8_t Apu::triangleOutput() const {
+  if (!triangle_.enabled || triangle_.length == 0 ||
+      triangle_.linearCounter == 0) {
+    return 0;
+  }
+  if (triangle_.period < 2) {
+    return 7;
+  }
+  return kTriangleSeq[triangle_.seqPos & 0x1F];
+}
