@@ -274,3 +274,32 @@ void Apu::emitSample() {
     sampleBuf_[sampleCount_++] = static_cast<int16_t>(out);
   }
 }
+
+void Apu::write(uint16_t reg, uint8_t value) {
+  switch (reg) {
+    case 0x4000:
+      pulse1_.duty = static_cast<uint8_t>((value >> 6) & 0x03);
+      pulse1_.halt = (value & 0x20) != 0;
+      pulse1_.constantVolume = (value & 0x10) != 0;
+      pulse1_.volume = static_cast<uint8_t>(value & 0x0F);
+      break;
+    case 0x4001:
+      pulse1_.sweepEnable = (value & 0x80) != 0;
+      pulse1_.sweepPeriod = static_cast<uint8_t>((value >> 4) & 0x07);
+      pulse1_.sweepNegate = (value & 0x08) != 0;
+      pulse1_.sweepShift = static_cast<uint8_t>(value & 0x07);
+      pulse1_.sweepReload = true;
+      break;
+    case 0x4002:
+      pulse1_.period = static_cast<uint16_t>((pulse1_.period & 0x0700) | value);
+      break;
+    case 0x4003:
+      pulse1_.period = static_cast<uint16_t>((pulse1_.period & 0x00FF) |
+                                             ((value & 0x07) << 8));
+      pulse1_.lengthLoad = static_cast<uint8_t>((value >> 3) & 0x1F);
+      if (pulse1_.enabled) {
+        pulse1_.length = kLengthTable[pulse1_.lengthLoad];
+      }
+      pulse1_.dutyPos = 0;
+      pulse1_.envStart = true;
+      break;
