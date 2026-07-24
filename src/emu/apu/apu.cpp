@@ -303,3 +303,30 @@ void Apu::write(uint16_t reg, uint8_t value) {
       pulse1_.dutyPos = 0;
       pulse1_.envStart = true;
       break;
+
+    case 0x4004:
+      pulse2_.duty = static_cast<uint8_t>((value >> 6) & 0x03);
+      pulse2_.halt = (value & 0x20) != 0;
+      pulse2_.constantVolume = (value & 0x10) != 0;
+      pulse2_.volume = static_cast<uint8_t>(value & 0x0F);
+      break;
+    case 0x4005:
+      pulse2_.sweepEnable = (value & 0x80) != 0;
+      pulse2_.sweepPeriod = static_cast<uint8_t>((value >> 4) & 0x07);
+      pulse2_.sweepNegate = (value & 0x08) != 0;
+      pulse2_.sweepShift = static_cast<uint8_t>(value & 0x07);
+      pulse2_.sweepReload = true;
+      break;
+    case 0x4006:
+      pulse2_.period = static_cast<uint16_t>((pulse2_.period & 0x0700) | value);
+      break;
+    case 0x4007:
+      pulse2_.period = static_cast<uint16_t>((pulse2_.period & 0x00FF) |
+                                             ((value & 0x07) << 8));
+      pulse2_.lengthLoad = static_cast<uint8_t>((value >> 3) & 0x1F);
+      if (pulse2_.enabled) {
+        pulse2_.length = kLengthTable[pulse2_.lengthLoad];
+      }
+      pulse2_.dutyPos = 0;
+      pulse2_.envStart = true;
+      break;
