@@ -246,3 +246,31 @@ uint8_t Apu::triangleOutput() const {
   }
   return kTriangleSeq[triangle_.seqPos & 0x1F];
 }
+
+uint8_t Apu::noiseOutput() const {
+  if (!noise_.enabled || noise_.length == 0) {
+    return 0;
+  }
+  if ((noise_.lfsr & 1) == 0) {
+    return 0;
+  }
+  return noise_.constantVolume ? noise_.volume : noise_.envCounter;
+}
+
+void Apu::emitSample() {
+  const int mix = static_cast<int>(pulseOutput(pulse1_)) +
+                  static_cast<int>(pulseOutput(pulse2_)) +
+                  static_cast<int>(triangleOutput()) +
+                  static_cast<int>(noiseOutput());
+  const int32_t raw = static_cast<int32_t>(mix) * 400;
+  dc_ += (raw - dc_) >> 8;
+  int32_t out = raw - dc_;
+  if (out > 32767) {
+    out = 32767;
+  } else if (out < -32768) {
+    out = -32768;
+  }
+  if (sampleCount_ < kMaxSamples) {
+    sampleBuf_[sampleCount_++] = static_cast<int16_t>(out);
+  }
+}
