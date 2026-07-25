@@ -330,3 +330,21 @@ void Apu::write(uint16_t reg, uint8_t value) {
       pulse2_.dutyPos = 0;
       pulse2_.envStart = true;
       break;
+
+    case 0x4008:
+      triangle_.control = (value & 0x80) != 0;
+      triangle_.linearLoad = static_cast<uint8_t>(value & 0x7F);
+      break;
+    case 0x400A:
+      triangle_.period =
+          static_cast<uint16_t>((triangle_.period & 0x0700) | value);
+      break;
+    case 0x400B:
+      triangle_.period = static_cast<uint16_t>((triangle_.period & 0x00FF) |
+                                               ((value & 0x07) << 8));
+      triangle_.lengthLoad = static_cast<uint8_t>((value >> 3) & 0x1F);
+      if (triangle_.enabled) {
+        triangle_.length = kLengthTable[triangle_.lengthLoad];
+      }
+      triangle_.linearReload = true;
+      break;
