@@ -348,3 +348,20 @@ void Apu::write(uint16_t reg, uint8_t value) {
       }
       triangle_.linearReload = true;
       break;
+
+    case 0x400C:
+      noise_.halt = (value & 0x20) != 0;
+      noise_.constantVolume = (value & 0x10) != 0;
+      noise_.volume = static_cast<uint8_t>(value & 0x0F);
+      break;
+    case 0x400E:
+      noise_.mode = (value & 0x80) != 0;
+      noise_.period = kNoisePeriod[value & 0x0F];
+      break;
+    case 0x400F:
+      noise_.lengthLoad = static_cast<uint8_t>((value >> 3) & 0x1F);
+      if (noise_.enabled) {
+        noise_.length = kLengthTable[noise_.lengthLoad];
+      }
+      noise_.envStart = true;
+      break;
