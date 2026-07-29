@@ -365,3 +365,39 @@ void Apu::write(uint16_t reg, uint8_t value) {
       }
       noise_.envStart = true;
       break;
+
+    case 0x4015: {
+      pulse1_.enabled = (value & 0x01) != 0;
+      pulse2_.enabled = (value & 0x02) != 0;
+      triangle_.enabled = (value & 0x04) != 0;
+      noise_.enabled = (value & 0x08) != 0;
+
+      if (pulse1_.enabled) {
+        if (pulse1_.length == 0) {
+          pulse1_.length = kLengthTable[pulse1_.lengthLoad];
+        }
+      } else {
+        pulse1_.length = 0;
+      }
+      if (pulse2_.enabled) {
+        if (pulse2_.length == 0) {
+          pulse2_.length = kLengthTable[pulse2_.lengthLoad];
+        }
+      } else {
+        pulse2_.length = 0;
+      }
+      if (triangle_.enabled) {
+        if (triangle_.length == 0) {
+          triangle_.length = kLengthTable[triangle_.lengthLoad];
+        }
+      } else {
+        triangle_.length = 0;
+      }
+      if (noise_.enabled) {
+        if (noise_.length == 0) {
+          noise_.length = kLengthTable[noise_.lengthLoad];
+        }
+      } else {
+        noise_.length = 0;
+      }
+      break;
