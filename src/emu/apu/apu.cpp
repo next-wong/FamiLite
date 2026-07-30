@@ -401,3 +401,17 @@ void Apu::write(uint16_t reg, uint8_t value) {
         noise_.length = 0;
       }
       break;
+    }
+
+    case 0x4017:
+      fiveStep_ = (value & 0x80) != 0;
+      irqInhibit_ = (value & 0x40) != 0;
+      frameCycle_ = 0;
+      if (irqInhibit_) {
+        frameIrq_ = false;
+      }
+      if (fiveStep_) {
+        clockQuarterFrame();
+        clockHalfFrame();
+      }
+      break;
