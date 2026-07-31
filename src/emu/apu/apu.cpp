@@ -441,3 +441,5 @@ uint8_t Apu::readStatus() {
   frameIrq_ = false;
   return value;
 }
+
+}  // namespace fam
