@@ -415,3 +415,29 @@ void Apu::write(uint16_t reg, uint8_t value) {
         clockHalfFrame();
       }
       break;
+
+    default:
+      break;
+  }
+}
+
+uint8_t Apu::readStatus() {
+  uint8_t value = 0;
+  if (pulse1_.length > 0) {
+    value |= 0x01;
+  }
+  if (pulse2_.length > 0) {
+    value |= 0x02;
+  }
+  if (triangle_.length > 0) {
+    value |= 0x04;
+  }
+  if (noise_.length > 0) {
+    value |= 0x08;
+  }
+  if (frameIrq_) {
+    value |= 0x40;
+  }
+  frameIrq_ = false;
+  return value;
+}
