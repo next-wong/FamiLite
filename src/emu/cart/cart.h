@@ -27,3 +27,19 @@ class Cart {
   void writePrg(uint16_t address, uint8_t value);
   uint8_t readChr(uint16_t address);
   void writeChr(uint16_t address, uint8_t value);
+
+  bool hasBattery() const { return battery_; }
+  uint8_t* saveRam() { return prgRam_; }
+  size_t saveRamSize() const { return sizeof(prgRam_); }
+
+  Mirroring mirroring() const { return mirror_; }
+  uint8_t mapperId() const { return mapperId_; }
+  size_t prgSize() const { return prgSize_; }
+  size_t chrSize() const { return chrSize_; }
+  bool chrIsRam() const { return chrRam_; }
+
+ private:
+  uint8_t prgByte(size_t offset) const;
+  uint8_t readChrMapped(uint16_t address);
+  void resetMapper();
+  void updateMmc1Mirror();
