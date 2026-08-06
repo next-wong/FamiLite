@@ -43,3 +43,19 @@ class Cart {
   uint8_t readChrMapped(uint16_t address);
   void resetMapper();
   void updateMmc1Mirror();
+
+  uint8_t* data_ = nullptr;
+  size_t dataSize_ = 0;
+
+  const uint8_t* prg_ = nullptr;
+  size_t prgSize_ = 0;
+
+  const uint8_t* chrRom_ = nullptr;
+  uint8_t* chrRamData_ = nullptr;
+  size_t chrSize_ = 0;
+  bool chrRam_ = false;
+
+  bool battery_ = false;
+  uint8_t mapperId_ = 0;
+  Mirroring headerMirror_ = Mirroring::Vertical;
+  Mirroring mirror_ = Mirroring::Vertical;
