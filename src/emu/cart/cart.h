@@ -59,3 +59,16 @@ class Cart {
   uint8_t mapperId_ = 0;
   Mirroring headerMirror_ = Mirroring::Vertical;
   Mirroring mirror_ = Mirroring::Vertical;
+
+  uint8_t prgRam_[8192];
+
+  // Mapper 1（MMC1）
+  uint8_t mmcShift_ = 0;
+  uint8_t mmcCount_ = 0;
+  uint8_t mmcCtrl_ = 0x0C;
+  uint8_t mmcChr0_ = 0;
+  uint8_t mmcChr1_ = 0;
+  uint8_t mmcPrg_ = 0;
+
+  // Mapper 2（UxROM）
+  uint8_t uxPrg_ = 0;
