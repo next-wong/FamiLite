@@ -72,3 +72,13 @@ class Cart {
 
   // Mapper 2（UxROM）
   uint8_t uxPrg_ = 0;
+
+  // Mapper 3（CNROM）
+  uint8_t cnChr_ = 0;
+
+  // Mapper 7（AxROM）
+  uint8_t axPrg_ = 0;
+  bool axMirror_ = false;
+};
+
+}  // namespace fam
