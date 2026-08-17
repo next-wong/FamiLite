@@ -46,3 +46,22 @@ void Cart::resetMapper() {
     mirror_ = Mirroring::Single0;
   }
 }
+
+void Cart::reset() {
+  std::memset(prgRam_, 0, sizeof(prgRam_));
+  resetMapper();
+}
+
+bool Cart::mount(uint8_t* data, size_t size, std::string* error) {
+  unmount();
+  if (error) {
+    error->clear();
+  }
+
+  auto fail = [&](const char* message) {
+    if (error) {
+      *error = message;
+    }
+    releaseBig(data);
+    return false;
+  };
