@@ -14,3 +14,18 @@ Cart::Cart() {
 Cart::~Cart() {
   unmount();
 }
+
+void Cart::unmount() {
+  releaseBig(chrRamData_);
+  releaseBig(data_);
+  chrRamData_ = nullptr;
+  data_ = nullptr;
+  dataSize_ = 0;
+  prg_ = nullptr;
+  prgSize_ = 0;
+  chrRom_ = nullptr;
+  chrSize_ = 0;
+  chrRam_ = false;
+  battery_ = false;
+  mapperId_ = 0;
+}
