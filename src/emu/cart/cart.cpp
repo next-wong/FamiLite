@@ -29,3 +29,20 @@ void Cart::unmount() {
   battery_ = false;
   mapperId_ = 0;
 }
+
+void Cart::resetMapper() {
+  mmcShift_ = 0;
+  mmcCount_ = 0;
+  mmcCtrl_ = 0x0C;
+  mmcChr0_ = 0;
+  mmcChr1_ = 0;
+  mmcPrg_ = 0;
+  uxPrg_ = 0;
+  cnChr_ = 0;
+  axPrg_ = 0;
+  axMirror_ = false;
+  mirror_ = headerMirror_;
+  if (mapperId_ == 7) {
+    mirror_ = Mirroring::Single0;
+  }
+}
