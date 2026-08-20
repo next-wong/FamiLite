@@ -65,3 +65,16 @@ bool Cart::mount(uint8_t* data, size_t size, std::string* error) {
     releaseBig(data);
     return false;
   };
+
+  if (data == nullptr || size < 16) {
+    return fail("file too small");
+  }
+  if (data[0] != 'N' || data[1] != 'E' || data[2] != 'S' || data[3] != 0x1A) {
+    return fail("not an iNES file");
+  }
+
+  const uint8_t* header = data;
+  const uint8_t prgBanks = header[4];
+  const uint8_t chrBanks = header[5];
+  const uint8_t flags6 = header[6];
+  const uint8_t flags7 = header[7];
