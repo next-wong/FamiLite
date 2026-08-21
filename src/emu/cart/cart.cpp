@@ -78,3 +78,22 @@ bool Cart::mount(uint8_t* data, size_t size, std::string* error) {
   const uint8_t chrBanks = header[5];
   const uint8_t flags6 = header[6];
   const uint8_t flags7 = header[7];
+
+  uint16_t mapper = static_cast<uint16_t>((flags6 >> 4) | (flags7 & 0xF0));
+  if ((flags7 & 0x0C) == 0x08) {
+    mapper = static_cast<uint16_t>(mapper | ((header[8] & 0x0F) << 8));
+  }
+
+  if (prgBanks == 0) {
+    return fail("missing PRG data");
+  }
+  if (mapper != 0 && mapper != 1 && mapper != 2 && mapper != 3 && mapper != 7) {
+    if (error) {
+      char text[32];
+      std::snprintf(text, sizeof(text), "unsupported mapper %u",
+                    static_cast<unsigned>(mapper));
+      *error = text;
+    }
+    releaseBig(data);
+    return false;
+  }
