@@ -97,3 +97,24 @@ bool Cart::mount(uint8_t* data, size_t size, std::string* error) {
     releaseBig(data);
     return false;
   }
+
+  const size_t prgSize = static_cast<size_t>(prgBanks) * 16384;
+  const size_t chrSize = static_cast<size_t>(chrBanks) * 8192;
+  size_t offset = 16;
+  if (flags6 & 0x04) {
+    offset += 512;  // 跳过 trainer
+  }
+  if (offset + prgSize + chrSize > size) {
+    return fail("ROM file truncated");
+  }
+
+  uint8_t* chrRam = nullptr;
+  bool chrIsRam = false;
+  if (chrSize == 0) {
+    chrRam = allocBig(8192);
+    if (chrRam == nullptr) {
+      return fail("out of memory for CHR RAM");
+    }
+    std::memset(chrRam, 0, 8192);
+    chrIsRam = true;
+  }
