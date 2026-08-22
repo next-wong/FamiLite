@@ -118,3 +118,28 @@ bool Cart::mount(uint8_t* data, size_t size, std::string* error) {
     std::memset(chrRam, 0, 8192);
     chrIsRam = true;
   }
+
+  data_ = data;
+  dataSize_ = size;
+  prg_ = data + offset;
+  prgSize_ = prgSize;
+  if (chrIsRam) {
+    chrRamData_ = chrRam;
+    chrRom_ = nullptr;
+    chrSize_ = 8192;
+  } else {
+    chrRamData_ = nullptr;
+    chrRom_ = data + offset + prgSize;
+    chrSize_ = chrSize;
+  }
+  chrRam_ = chrIsRam;
+  battery_ = (flags6 & 0x02) != 0;
+  mapperId_ = static_cast<uint8_t>(mapper);
+  headerMirror_ = (flags6 & 0x01) ? Mirroring::Vertical : Mirroring::Horizontal;
+  if (flags6 & 0x08) {
+    headerMirror_ = Mirroring::Vertical;  // 四屏卡带按垂直镜像处理
+  }
+  std::memset(prgRam_, 0, sizeof(prgRam_));
+  resetMapper();
+  return true;
+}
