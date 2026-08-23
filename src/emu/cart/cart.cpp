@@ -143,3 +143,27 @@ bool Cart::mount(uint8_t* data, size_t size, std::string* error) {
   resetMapper();
   return true;
 }
+
+uint8_t Cart::prgByte(size_t offset) const {
+  if (prg_ == nullptr || prgSize_ == 0) {
+    return 0;
+  }
+  return prg_[offset % prgSize_];
+}
+
+void Cart::updateMmc1Mirror() {
+  switch (mmcCtrl_ & 0x03) {
+    case 0:
+      mirror_ = Mirroring::Single0;
+      break;
+    case 1:
+      mirror_ = Mirroring::Single1;
+      break;
+    case 2:
+      mirror_ = Mirroring::Vertical;
+      break;
+    default:
+      mirror_ = Mirroring::Horizontal;
+      break;
+  }
+}
