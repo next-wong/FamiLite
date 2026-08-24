@@ -179,3 +179,26 @@ uint8_t Cart::readPrg(uint16_t address) {
   switch (mapperId_) {
     case 0:
       return prgByte(static_cast<size_t>(address - 0x8000));
+
+    case 1: {
+      const uint8_t mode = static_cast<uint8_t>((mmcCtrl_ >> 2) & 0x03);
+      const size_t banks16 = prgSize_ / 16384;
+      size_t bank = 0;
+      if (mode == 0 || mode == 1) {
+        bank = static_cast<size_t>(mmcPrg_ & 0x0E);
+        return prgByte(bank * 16384 + static_cast<size_t>(address & 0x7FFF));
+      }
+      if (mode == 2) {
+        if (address < 0xC000) {
+          return prgByte(static_cast<size_t>(address - 0x8000));
+        }
+        bank = static_cast<size_t>(mmcPrg_ & 0x0F);
+        return prgByte(bank * 16384 + static_cast<size_t>(address - 0xC000));
+      }
+      if (address < 0xC000) {
+        bank = static_cast<size_t>(mmcPrg_ & 0x0F);
+        return prgByte(bank * 16384 + static_cast<size_t>(address - 0x8000));
+      }
+      bank = banks16 > 0 ? banks16 - 1 : 0;
+      return prgByte(bank * 16384 + static_cast<size_t>(address - 0xC000));
+    }
