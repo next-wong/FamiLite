@@ -202,3 +202,15 @@ uint8_t Cart::readPrg(uint16_t address) {
       bank = banks16 > 0 ? banks16 - 1 : 0;
       return prgByte(bank * 16384 + static_cast<size_t>(address - 0xC000));
     }
+
+    case 2: {
+      const size_t banks16 = prgSize_ / 16384;
+      size_t bank = banks16 > 0 ? banks16 - 1 : 0;
+      if (address < 0xC000) {
+        bank = static_cast<size_t>(uxPrg_) % (banks16 > 0 ? banks16 : 1);
+      }
+      return prgByte(bank * 16384 + static_cast<size_t>(address & 0x3FFF));
+    }
+
+    case 3:
+      return prgByte(static_cast<size_t>(address - 0x8000));
