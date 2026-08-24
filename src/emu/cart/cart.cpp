@@ -167,3 +167,15 @@ void Cart::updateMmc1Mirror() {
       break;
   }
 }
+
+uint8_t Cart::readPrg(uint16_t address) {
+  if (prg_ == nullptr) {
+    return 0;
+  }
+  if (address < 0x8000) {
+    return prgRam_[address & 0x1FFF];
+  }
+
+  switch (mapperId_) {
+    case 0:
+      return prgByte(static_cast<size_t>(address - 0x8000));
