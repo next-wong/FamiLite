@@ -214,3 +214,22 @@ uint8_t Cart::readPrg(uint16_t address) {
 
     case 3:
       return prgByte(static_cast<size_t>(address - 0x8000));
+
+    case 7: {
+      const size_t bank = static_cast<size_t>(axPrg_ & 0x07);
+      return prgByte(bank * 32768 + static_cast<size_t>(address - 0x8000));
+    }
+
+    default:
+      return 0;
+  }
+}
+
+void Cart::writePrg(uint16_t address, uint8_t value) {
+  if (address < 0x8000) {
+    prgRam_[address & 0x1FFF] = value;
+    return;
+  }
+  if (prg_ == nullptr) {
+    return;
+  }
