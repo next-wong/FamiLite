@@ -268,3 +268,17 @@ void Cart::writePrg(uint16_t address, uint8_t value) {
         mmcCount_ = 0;
       }
       break;
+
+    case 2:
+      uxPrg_ = static_cast<uint8_t>(value & 0x0F);
+      break;
+
+    case 3:
+      cnChr_ = static_cast<uint8_t>(value & 0x03);
+      break;
+
+    case 7:
+      axPrg_ = static_cast<uint8_t>(value & 0x07);
+      axMirror_ = (value & 0x10) != 0;
+      mirror_ = axMirror_ ? Mirroring::Single1 : Mirroring::Single0;
+      break;
