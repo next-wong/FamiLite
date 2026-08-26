@@ -282,3 +282,16 @@ void Cart::writePrg(uint16_t address, uint8_t value) {
       axMirror_ = (value & 0x10) != 0;
       mirror_ = axMirror_ ? Mirroring::Single1 : Mirroring::Single0;
       break;
+
+    default:
+      break;
+  }
+}
+
+uint8_t Cart::readChrMapped(uint16_t address) {
+  if (chrRam_) {
+    return chrRamData_ ? chrRamData_[address & 0x1FFF] : 0;
+  }
+  if (chrRom_ == nullptr || chrSize_ == 0) {
+    return 0;
+  }
