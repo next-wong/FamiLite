@@ -233,3 +233,38 @@ void Cart::writePrg(uint16_t address, uint8_t value) {
   if (prg_ == nullptr) {
     return;
   }
+
+  switch (mapperId_) {
+    case 1:
+      if (value & 0x80) {
+        mmcShift_ = 0;
+        mmcCount_ = 0;
+        mmcCtrl_ |= 0x0C;
+        updateMmc1Mirror();
+        return;
+      }
+      mmcShift_ = static_cast<uint8_t>((mmcShift_ >> 1) | ((value & 1) << 4));
+      ++mmcCount_;
+      if (mmcCount_ >= 5) {
+        const uint8_t reg = static_cast<uint8_t>(mmcShift_ & 0x1F);
+        switch ((address >> 13) & 0x03) {
+          case 0:
+            mmcCtrl_ = reg;
+            updateMmc1Mirror();
+            break;
+          case 1:
+            mmcChr0_ = reg;
+            break;
+          case 2:
+            mmcChr1_ = reg;
+            break;
+          case 3:
+            mmcPrg_ = reg;
+            break;
+          default:
+            break;
+        }
+        mmcShift_ = 0;
+        mmcCount_ = 0;
+      }
+      break;
