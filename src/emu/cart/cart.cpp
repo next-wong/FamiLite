@@ -295,3 +295,35 @@ uint8_t Cart::readChrMapped(uint16_t address) {
   if (chrRom_ == nullptr || chrSize_ == 0) {
     return 0;
   }
+
+  size_t offset = address;
+  switch (mapperId_) {
+    case 1: {
+      if (mmcCtrl_ & 0x10) {
+        const size_t banks4 = chrSize_ / 4096;
+        if (address < 0x1000) {
+          const size_t bank = banks4 > 0 ? (mmcChr0_ % banks4) : 0;
+          offset = bank * 4096 + address;
+        } else {
+          const size_t bank = banks4 > 0 ? (mmcChr1_ % banks4) : 0;
+          offset = bank * 4096 + static_cast<size_t>(address - 0x1000);
+        }
+      } else {
+        const size_t banks8 = chrSize_ / 8192;
+        const size_t bank = banks8 > 0 ? ((mmcChr0_ >> 1) % banks8) : 0;
+        offset = bank * 8192 + address;
+      }
+      break;
+    }
+    case 3: {
+      const size_t banks8 = chrSize_ / 8192;
+      const size_t bank = banks8 > 0 ? (cnChr_ % banks8) : 0;
+      offset = bank * 8192 + address;
+      break;
+    }
+    default:
+      offset = address;
+      break;
+  }
+  return chrRom_[offset % chrSize_];
+}
