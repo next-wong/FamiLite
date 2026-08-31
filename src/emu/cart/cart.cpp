@@ -327,3 +327,15 @@ uint8_t Cart::readChrMapped(uint16_t address) {
   }
   return chrRom_[offset % chrSize_];
 }
+
+uint8_t Cart::readChr(uint16_t address) {
+  return readChrMapped(address);
+}
+
+void Cart::writeChr(uint16_t address, uint8_t value) {
+  if (chrRam_ && chrRamData_ != nullptr) {
+    chrRamData_[address & 0x1FFF] = value;
+  }
+}
+
+}  // namespace fam
