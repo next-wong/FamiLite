@@ -29,3 +29,15 @@ class System : public CpuBus {
   const int16_t* audio() const { return apu_.samples(); }
   uint16_t audioCount() const { return apu_.sampleCount(); }
   Cart& cart() { return cart_; }
+
+  // CpuBus 接口
+  uint8_t read(uint16_t address) override;
+  void write(uint16_t address, uint8_t value) override;
+  void advance(uint32_t cpuCycles) override;
+  bool irqActive() const override { return apu_.irqActive(); }
+  bool takeNmi() override;
+
+ private:
+  static uint8_t toSerial(uint8_t keys);
+  void handleOamDma(uint8_t page);
+  void updateNmiEdge();
