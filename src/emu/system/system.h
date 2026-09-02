@@ -41,3 +41,17 @@ class System : public CpuBus {
   static uint8_t toSerial(uint8_t keys);
   void handleOamDma(uint8_t page);
   void updateNmiEdge();
+
+  Cart cart_;
+  Ppu ppu_;
+  Apu apu_;
+  Cpu cpu_;
+
+  uint8_t ram_[2048];
+  uint8_t padKeys_ = 0;
+  bool strobe_ = false;
+  uint8_t shiftReg1_ = 0;
+  uint8_t shiftReg2_ = 0;
+  bool nmiPending_ = false;
+  bool nmiPrev_ = false;
+};
