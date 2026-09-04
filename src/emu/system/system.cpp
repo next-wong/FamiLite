@@ -14,3 +14,18 @@ System::System() : cpu_(this) {
 System::~System() {
   cart_.unmount();
 }
+
+bool System::loadRom(uint8_t* data, size_t size, std::string* error) {
+  if (!cart_.mount(data, size, error)) {
+    return false;
+  }
+  if (!ppu_.init()) {
+    cart_.unmount();
+    if (error) {
+      *error = "not enough memory for video buffer";
+    }
+    return false;
+  }
+  reset();
+  return true;
+}
