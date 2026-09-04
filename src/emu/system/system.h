@@ -55,3 +55,5 @@ class System : public CpuBus {
   bool nmiPending_ = false;
   bool nmiPrev_ = false;
 };
+
+}  // namespace fam
