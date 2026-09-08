@@ -29,3 +29,16 @@ bool System::loadRom(uint8_t* data, size_t size, std::string* error) {
   reset();
   return true;
 }
+
+void System::unload() {
+  cart_.unmount();
+}
+
+void System::reset() {
+  std::memset(ram_, 0, sizeof(ram_));
+  padKeys_ = 0;
+  strobe_ = false;
+  shiftReg1_ = 0;
+  shiftReg2_ = 0;
+  nmiPending_ = false;
+  nmiPrev_ = false;
