@@ -42,3 +42,39 @@ void System::reset() {
   shiftReg2_ = 0;
   nmiPending_ = false;
   nmiPrev_ = false;
+
+  cart_.reset();
+  ppu_.reset();
+  apu_.reset();
+  cpu_.reset();
+  updateNmiEdge();
+}
+
+uint8_t System::toSerial(uint8_t keys) {
+  uint8_t serial = 0;
+  if (keys & kKeyA) {
+    serial |= 0x01;
+  }
+  if (keys & kKeyB) {
+    serial |= 0x02;
+  }
+  if (keys & kKeySelect) {
+    serial |= 0x04;
+  }
+  if (keys & kKeyStart) {
+    serial |= 0x08;
+  }
+  if (keys & kKeyUp) {
+    serial |= 0x10;
+  }
+  if (keys & kKeyDown) {
+    serial |= 0x20;
+  }
+  if (keys & kKeyLeft) {
+    serial |= 0x40;
+  }
+  if (keys & kKeyRight) {
+    serial |= 0x80;
+  }
+  return serial;
+}
