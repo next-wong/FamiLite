@@ -95,3 +95,39 @@ void System::updateNmiEdge() {
   }
   nmiPrev_ = line;
 }
+
+bool System::takeNmi() {
+  if (!nmiPending_) {
+    return false;
+  }
+  nmiPending_ = false;
+  return true;
+}
+
+uint8_t System::read(uint16_t address) {
+  if (address < 0x2000) {
+    return ram_[address & 0x07FF];
+  }
+  if (address < 0x4000) {
+    const uint8_t value =
+        ppu_.readRegister(static_cast<uint16_t>(address & 0x07));
+    updateNmiEdge();
+    return value;
+  }
+  if (address == 0x4015) {
+    return apu_.readStatus();
+  }
+  if (address == 0x4016) {
+    if (strobe_) {
+      shiftReg1_ = toSerial(padKeys_);
+    }
+    const uint8_t bit = static_cast<uint8_t>(shiftReg1_ & 0x01);
+    if (!strobe_) {
+      shiftReg1_ = static_cast<uint8_t>(shiftReg1_ >> 1);
+    }
+    return static_cast<uint8_t>(0x40 | bit);
+  }
+  if (address == 0x4017) {
+    if (strobe_) {
+      shiftReg2_ = 0;
+    }
