@@ -131,3 +131,17 @@ uint8_t System::read(uint16_t address) {
     if (strobe_) {
       shiftReg2_ = 0;
     }
+    const uint8_t bit = static_cast<uint8_t>(shiftReg2_ & 0x01);
+    if (!strobe_) {
+      shiftReg2_ = static_cast<uint8_t>(shiftReg2_ >> 1);
+    }
+    return static_cast<uint8_t>(0x40 | bit);
+  }
+  if (address < 0x4020) {
+    return 0;
+  }
+  if (address < 0x6000) {
+    return 0;
+  }
+  return cart_.readPrg(address);
+}
