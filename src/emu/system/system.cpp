@@ -78,3 +78,20 @@ uint8_t System::toSerial(uint8_t keys) {
   }
   return serial;
 }
+
+void System::handleOamDma(uint8_t page) {
+  const uint16_t base = static_cast<uint16_t>(page) << 8;
+  for (int i = 0; i < 256; ++i) {
+    const uint8_t value = read(static_cast<uint16_t>(base + i));
+    ppu_.writeOamDma(value);
+  }
+  advance(513);
+}
+
+void System::updateNmiEdge() {
+  const bool line = ppu_.nmiLine();
+  if (line && !nmiPrev_) {
+    nmiPending_ = true;
+  }
+  nmiPrev_ = line;
+}
