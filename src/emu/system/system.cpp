@@ -145,3 +145,38 @@ uint8_t System::read(uint16_t address) {
   }
   return cart_.readPrg(address);
 }
+
+void System::write(uint16_t address, uint8_t value) {
+  if (address < 0x2000) {
+    ram_[address & 0x07FF] = value;
+    return;
+  }
+  if (address < 0x4000) {
+    ppu_.writeRegister(static_cast<uint16_t>(address & 0x07), value);
+    updateNmiEdge();
+    return;
+  }
+  if (address == 0x4014) {
+    handleOamDma(value);
+    return;
+  }
+  if (address == 0x4016) {
+    const bool newStrobe = (value & 0x01) != 0;
+    if (newStrobe || strobe_) {
+      shiftReg1_ = toSerial(padKeys_);
+      shiftReg2_ = 0;
+    }
+    strobe_ = newStrobe;
+    return;
+  }
+  if (address < 0x4018) {
+    apu_.write(address, value);
+    return;
+  }
+  if (address < 0x4020) {
+    return;
+  }
+  if (address < 0x6000) {
+    return;
+  }
+  cart_.writePrg(address, value);
