@@ -180,3 +180,18 @@ void System::write(uint16_t address, uint8_t value) {
     return;
   }
   cart_.writePrg(address, value);
+}
+
+void System::advance(uint32_t cpuCycles) {
+  apu_.advance(cpuCycles);
+  ppu_.step(cpuCycles * 3);
+  updateNmiEdge();
+}
+
+void System::runFrame() {
+  apu_.clearSamples();
+  const uint32_t startFrame = ppu_.frameCount();
+  while (ppu_.frameCount() == startFrame) {
+    cpu_.step();
+  }
+}
