@@ -195,3 +195,5 @@ void System::runFrame() {
     cpu_.step();
   }
 }
+
+}  // namespace fam
