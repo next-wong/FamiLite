@@ -71,3 +71,17 @@ const uint8_t kRows[64][5] = {
     {2, 5, 0, 0, 0},  // 94 ^
     {0, 0, 0, 0, 7},  // 95 _
 };
+
+}  // namespace
+
+const uint8_t* glyphRows(char c) {
+  unsigned char uc = static_cast<unsigned char>(c);
+  if (uc >= 'a' && uc <= 'z') {
+    uc = static_cast<unsigned char>(uc - ('a' - 'A'));
+  }
+  int index = static_cast<int>(uc) - 32;
+  if (index < 0 || index >= 64) {
+    index = '?' - 32;
+  }
+  return kRows[index];
+}
