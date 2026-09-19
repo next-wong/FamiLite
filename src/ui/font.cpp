@@ -85,3 +85,5 @@ const uint8_t* glyphRows(char c) {
   }
   return kRows[index];
 }
+
+}  // namespace fam
