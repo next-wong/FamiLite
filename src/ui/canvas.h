@@ -18,3 +18,12 @@ class Canvas {
   void drawText(int x, int y, const char* text, uint16_t fg, uint16_t bg,
                 uint8_t scale);
   void present(Lcd& lcd) const;
+
+  int width() const;
+  int height() const;
+
+ private:
+  uint16_t* pixels_ = nullptr;
+};
+
+}  // namespace fam
