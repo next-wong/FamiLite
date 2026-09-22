@@ -28,3 +28,22 @@ bool Canvas::begin() {
   clear(0x0000);
   return true;
 }
+
+int Canvas::width() const {
+  return board::kPanelWidth;
+}
+
+int Canvas::height() const {
+  return board::kPanelHeight;
+}
+
+void Canvas::clear(uint16_t color) {
+  if (pixels_ == nullptr) {
+    return;
+  }
+  const size_t total =
+      static_cast<size_t>(board::kPanelWidth) * board::kPanelHeight;
+  for (size_t i = 0; i < total; ++i) {
+    pixels_[i] = color;
+  }
+}
