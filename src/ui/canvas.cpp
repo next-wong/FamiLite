@@ -47,3 +47,27 @@ void Canvas::clear(uint16_t color) {
     pixels_[i] = color;
   }
 }
+
+void Canvas::fillRect(int x, int y, int w, int h, uint16_t color) {
+  if (pixels_ == nullptr || w <= 0 || h <= 0) {
+    return;
+  }
+  int x0 = x;
+  int y0 = y;
+  int x1 = x + w;
+  int y1 = y + h;
+  if (x0 < 0) {
+    x0 = 0;
+  }
+  if (y0 < 0) {
+    y0 = 0;
+  }
+  if (x1 > board::kPanelWidth) {
+    x1 = board::kPanelWidth;
+  }
+  if (y1 > board::kPanelHeight) {
+    y1 = board::kPanelHeight;
+  }
+  if (x0 >= x1 || y0 >= y1) {
+    return;
+  }
