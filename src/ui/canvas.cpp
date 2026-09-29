@@ -71,3 +71,35 @@ void Canvas::fillRect(int x, int y, int w, int h, uint16_t color) {
   if (x0 >= x1 || y0 >= y1) {
     return;
   }
+
+  for (int py = y0; py < y1; ++py) {
+    uint16_t* row = pixels_ + static_cast<size_t>(py) * board::kPanelWidth;
+    for (int px = x0; px < x1; ++px) {
+      row[px] = color;
+    }
+  }
+}
+
+void Canvas::drawText(int x, int y, const char* text, uint16_t fg, uint16_t bg,
+                      uint8_t scale) {
+  if (pixels_ == nullptr || text == nullptr || scale == 0) {
+    return;
+  }
+  const int cellW = (kGlyphWidth + 1) * scale;
+  const int cellH = (kGlyphHeight + 1) * scale;
+  int cursor = x;
+  while (*text != '\0') {
+    const uint8_t* rows = glyphRows(*text);
+    fillRect(cursor, y, cellW, cellH, bg);
+    for (int gy = 0; gy < kGlyphHeight; ++gy) {
+      const uint8_t bits = rows[gy];
+      for (int gx = 0; gx < kGlyphWidth; ++gx) {
+        if ((bits >> (kGlyphWidth - 1 - gx)) & 1) {
+          fillRect(cursor + gx * scale, y + gy * scale, scale, scale, fg);
+        }
+      }
+    }
+    cursor += cellW;
+    ++text;
+  }
+}
