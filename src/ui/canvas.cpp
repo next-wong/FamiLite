@@ -103,3 +103,11 @@ void Canvas::drawText(int x, int y, const char* text, uint16_t fg, uint16_t bg,
     ++text;
   }
 }
+
+void Canvas::present(Lcd& lcd) const {
+  if (pixels_ != nullptr) {
+    lcd.blit(0, 0, board::kPanelWidth, board::kPanelHeight, pixels_);
+  }
+}
+
+}  // namespace fam
