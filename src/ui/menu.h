@@ -29,3 +29,16 @@ class Menu {
   void runVolume();
   static std::string displayName(const std::string& path);
   static int centeredX(const char* text, uint8_t scale);
+
+  Canvas& canvas_;
+  Lcd& lcd_;
+  Pad& pad_;
+  uint8_t& volume_;
+  bool volumeChanged_ = false;
+
+  uint8_t navKey_ = 0;
+  uint32_t navStart_ = 0;
+  uint32_t navLast_ = 0;
+};
+
+}  // namespace fam
