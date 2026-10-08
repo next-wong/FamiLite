@@ -14,3 +14,18 @@ class Pad;
 class Menu {
  public:
   Menu(Canvas& canvas, Lcd& lcd, Pad& pad, uint8_t& volume);
+
+  void drawSplash();
+  void drawLoading(const std::string& romPath);
+  void drawError(const std::string& title, const std::string& detail);
+  int run(const std::vector<std::string>& roms);
+
+  bool volumeChanged() const { return volumeChanged_; }
+
+ private:
+  void drawList(const std::vector<std::string>& roms, int selected, int top);
+  void drawNoRoms();
+  void drawVolume();
+  void runVolume();
+  static std::string displayName(const std::string& path);
+  static int centeredX(const char* text, uint8_t scale);
