@@ -55,3 +55,18 @@ std::string Menu::displayName(const std::string& path) {
   }
   return name;
 }
+
+void Menu::drawSplash() {
+  canvas_.clear(kColBg);
+
+  // 用矩形拼出一个卡带轮廓
+  canvas_.fillRect(114, 38, 52, 16, 0x4208);
+  for (int i = 0; i < 6; ++i) {
+    canvas_.fillRect(118 + i * 8, 34, 4, 6, 0xC618);
+  }
+  canvas_.fillRect(104, 54, 72, 96, 0x8C71);
+  canvas_.fillRect(104, 142, 72, 8, 0x4208);
+  canvas_.fillRect(112, 68, 56, 48, kColAccent);
+  canvas_.fillRect(120, 80, 40, 5, 0x0000);
+  canvas_.fillRect(120, 92, 28, 5, 0x0000);
+  canvas_.fillRect(120, 104, 36, 3, 0x0000);
