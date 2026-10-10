@@ -26,3 +26,18 @@ constexpr uint16_t kColBarBack = 0x4208;
 constexpr int kVisibleRows = 7;
 constexpr int kRowHeight = 26;
 constexpr int kListTop = 34;
+
+}  // namespace
+
+Menu::Menu(Canvas& canvas, Lcd& lcd, Pad& pad, uint8_t& volume)
+    : canvas_(canvas), lcd_(lcd), pad_(pad), volume_(volume) {}
+
+int Menu::centeredX(const char* text, uint8_t scale) {
+  if (text == nullptr) {
+    return 0;
+  }
+  const int len = static_cast<int>(std::strlen(text));
+  const int width = len * (kGlyphWidth + 1) * scale;
+  int x = (board::kPanelWidth - width) / 2;
+  return x < 0 ? 0 : x;
+}
