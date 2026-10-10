@@ -41,3 +41,17 @@ int Menu::centeredX(const char* text, uint8_t scale) {
   int x = (board::kPanelWidth - width) / 2;
   return x < 0 ? 0 : x;
 }
+
+std::string Menu::displayName(const std::string& path) {
+  const size_t slash = path.find_last_of('/');
+  std::string name =
+      (slash == std::string::npos) ? path : path.substr(slash + 1);
+  const size_t dot = name.find_last_of('.');
+  if (dot != std::string::npos && dot > 0) {
+    name = name.substr(0, dot);
+  }
+  if (name.size() > 30) {
+    name.resize(30);
+  }
+  return name;
+}
