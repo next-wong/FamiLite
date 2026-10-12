@@ -70,3 +70,21 @@ void Menu::drawSplash() {
   canvas_.fillRect(120, 80, 40, 5, 0x0000);
   canvas_.fillRect(120, 92, 28, 5, 0x0000);
   canvas_.fillRect(120, 104, 36, 3, 0x0000);
+
+  canvas_.drawText(centeredX("FAMILITE", 3), 172, "FAMILITE", kColText,
+                   kColBg, 3);
+  canvas_.drawText(centeredX("ESP32-S3 NES", 2), 204, "ESP32-S3 NES",
+                   kColMuted, kColBg, 2);
+  canvas_.present(lcd_);
+}
+
+void Menu::drawLoading(const std::string& romPath) {
+  canvas_.clear(kColBg);
+  canvas_.drawText(centeredX("LOADING", 3), 84, "LOADING", kColText, kColBg, 3);
+  const std::string name = displayName(romPath);
+  canvas_.drawText(centeredX(name.c_str(), 2), 128, name.c_str(), kColAccent,
+                   kColBg, 2);
+  canvas_.drawText(centeredX("PLEASE WAIT", 2), 162, "PLEASE WAIT", kColMuted,
+                   kColBg, 2);
+  canvas_.present(lcd_);
+}
