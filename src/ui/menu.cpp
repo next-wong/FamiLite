@@ -88,3 +88,19 @@ void Menu::drawLoading(const std::string& romPath) {
                    kColBg, 2);
   canvas_.present(lcd_);
 }
+
+void Menu::drawError(const std::string& title, const std::string& detail) {
+  canvas_.clear(kColBg);
+  canvas_.fillRect(0, 0, board::kPanelWidth, 28, kColHeader);
+
+  const uint8_t titleScale = title.size() <= 10 ? 3 : 2;
+  const int titleY = titleScale == 3 ? 5 : 8;
+  canvas_.drawText(centeredX(title.c_str(), titleScale), titleY, title.c_str(),
+                   kColText, kColHeader, titleScale);
+
+  for (size_t pos = 0, line = 0; pos < detail.size() && line < 3;
+       pos += 32, ++line) {
+    const std::string part = detail.substr(pos, 32);
+    canvas_.drawText(centeredX(part.c_str(), 2), 112 + static_cast<int>(line) * 18,
+                     part.c_str(), kColText, kColBg, 2);
+  }
