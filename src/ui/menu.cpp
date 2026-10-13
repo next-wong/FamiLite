@@ -104,3 +104,22 @@ void Menu::drawError(const std::string& title, const std::string& detail) {
     canvas_.drawText(centeredX(part.c_str(), 2), 112 + static_cast<int>(line) * 18,
                      part.c_str(), kColText, kColBg, 2);
   }
+
+  canvas_.drawText(centeredX("PRESS A TO CONTINUE", 2), 214,
+                   "PRESS A TO CONTINUE", kColMuted, kColBg, 2);
+  canvas_.present(lcd_);
+
+  const uint32_t start = millis();
+  uint8_t last = pad_.scan();
+  for (;;) {
+    const uint8_t keys = pad_.scan();
+    if ((keys & kKeyA) && !(last & kKeyA)) {
+      break;
+    }
+    last = keys;
+    if (millis() - start > 4000) {
+      break;
+    }
+    delay(10);
+  }
+}
