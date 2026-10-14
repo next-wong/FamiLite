@@ -123,3 +123,19 @@ void Menu::drawError(const std::string& title, const std::string& detail) {
     delay(10);
   }
 }
+
+void Menu::drawNoRoms() {
+  canvas_.clear(kColBg);
+  canvas_.fillRect(0, 0, board::kPanelWidth, 28, kColHeader);
+  canvas_.drawText(centeredX("ROM LIST", 3), 5, "ROM LIST", kColText, kColHeader,
+                   3);
+  canvas_.drawText(centeredX("NO GAMES FOUND", 3), 78, "NO GAMES FOUND",
+                   kColAccent, kColBg, 3);
+  canvas_.drawText(centeredX("COPY .NES FILES TO SD", 2), 122,
+                   "COPY .NES FILES TO SD", kColText, kColBg, 2);
+  canvas_.drawText(centeredX("ROOT OR /ROMS FOLDER", 2), 142,
+                   "ROOT OR /ROMS FOLDER", kColText, kColBg, 2);
+  canvas_.drawText(centeredX("PRESS A TO RESCAN", 2), 202, "PRESS A TO RESCAN",
+                   kColMuted, kColBg, 2);
+  canvas_.present(lcd_);
+}
