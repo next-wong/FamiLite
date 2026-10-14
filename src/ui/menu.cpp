@@ -139,3 +139,27 @@ void Menu::drawNoRoms() {
                    kColMuted, kColBg, 2);
   canvas_.present(lcd_);
 }
+
+void Menu::drawList(const std::vector<std::string>& roms, int selected,
+                    int top) {
+  canvas_.clear(kColBg);
+  canvas_.fillRect(0, 0, board::kPanelWidth, 28, kColHeader);
+  canvas_.drawText(centeredX("ROM LIST", 3), 5, "ROM LIST", kColText, kColHeader,
+                   3);
+
+  const int count = static_cast<int>(roms.size());
+  for (int row = 0; row < kVisibleRows; ++row) {
+    const int index = top + row;
+    if (index >= count) {
+      break;
+    }
+    const int y = kListTop + row * kRowHeight;
+    const bool isSelected = (index == selected);
+    const uint16_t rowBg = isSelected ? kColAccent : kColBg;
+    const uint16_t rowFg = isSelected ? kColSelectFg : kColText;
+    if (isSelected) {
+      canvas_.fillRect(4, y, 272, 22, kColAccent);
+    }
+    const std::string name = displayName(roms[index]);
+    canvas_.drawText(12, y + 5, name.c_str(), rowFg, rowBg, 2);
+  }
