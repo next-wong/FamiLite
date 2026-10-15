@@ -175,3 +175,19 @@ void Menu::drawList(const std::vector<std::string>& roms, int selected,
   canvas_.drawText(12, 228, "SEL VOLUME  B PAGE", kColMuted, kColBg, 2);
   canvas_.present(lcd_);
 }
+
+void Menu::drawVolume() {
+  canvas_.clear(kColBg);
+  canvas_.fillRect(0, 0, board::kPanelWidth, 28, kColHeader);
+  canvas_.drawText(centeredX("VOLUME", 3), 5, "VOLUME", kColText, kColHeader, 3);
+
+  char text[16];
+  std::snprintf(text, sizeof(text), "VOL %u%%",
+                static_cast<unsigned>(volume_));
+  canvas_.drawText(centeredX(text, 3), 86, text, kColAccent, kColBg, 3);
+
+  canvas_.fillRect(24, 136, 232, 22, kColBarBack);
+  const int barWidth = static_cast<int>(volume_) * 232 / 100;
+  if (barWidth > 0) {
+    canvas_.fillRect(24, 136, barWidth, 22, kColAccent);
+  }
