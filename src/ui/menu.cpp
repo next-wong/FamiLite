@@ -163,3 +163,15 @@ void Menu::drawList(const std::vector<std::string>& roms, int selected,
     const std::string name = displayName(roms[index]);
     canvas_.drawText(12, y + 5, name.c_str(), rowFg, rowBg, 2);
   }
+
+  if (top > 0) {
+    canvas_.drawText(266, 34, "^", kColMuted, kColBg, 2);
+  }
+  if (top + kVisibleRows < count) {
+    canvas_.drawText(266, 192, "V", kColMuted, kColBg, 2);
+  }
+
+  canvas_.drawText(12, 214, "UP/DN MOVE  A PLAY", kColMuted, kColBg, 2);
+  canvas_.drawText(12, 228, "SEL VOLUME  B PAGE", kColMuted, kColBg, 2);
+  canvas_.present(lcd_);
+}
