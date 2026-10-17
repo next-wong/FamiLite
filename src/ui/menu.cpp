@@ -282,3 +282,15 @@ int Menu::run(const std::vector<std::string>& roms) {
     }
     return -1;
   }
+
+  int selected = 0;
+  int top = 0;
+  drawList(roms, selected, top);
+
+  uint8_t lastKeys = pad_.scan();
+  navKey_ = 0;
+  for (;;) {
+    const uint8_t keys = pad_.scan();
+    const uint8_t edge = static_cast<uint8_t>(keys & ~lastKeys);
+    lastKeys = keys;
+    const uint32_t now = millis();
