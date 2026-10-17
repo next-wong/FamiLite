@@ -205,3 +205,40 @@ void Menu::runVolume() {
   uint8_t held = 0;
   uint32_t start = 0;
   uint32_t lastRepeat = 0;
+
+  for (;;) {
+    const uint8_t keys = pad_.scan();
+    const uint8_t edge = static_cast<uint8_t>(keys & ~last);
+    last = keys;
+    const uint32_t now = millis();
+
+    if (edge & (kKeyA | kKeyB)) {
+      return;
+    }
+
+    bool changed = false;
+    int delta = 0;
+    if (keys & kKeyUp) {
+      if (edge & kKeyUp) {
+        held = kKeyUp;
+        start = now;
+        lastRepeat = now;
+        delta = 5;
+      } else if (held == kKeyUp && now - start > 400 &&
+                 now - lastRepeat > 100) {
+        lastRepeat = now;
+        delta = 5;
+      }
+    } else if (keys & kKeyDown) {
+      if (edge & kKeyDown) {
+        held = kKeyDown;
+        start = now;
+        lastRepeat = now;
+        delta = -5;
+      } else if (held == kKeyDown && now - start > 400 &&
+                 now - lastRepeat > 100) {
+        lastRepeat = now;
+        delta = -5;
+      }
+    } else {
+      held = 0;
