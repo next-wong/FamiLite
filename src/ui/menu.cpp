@@ -259,3 +259,26 @@ void Menu::runVolume() {
         volumeChanged_ = true;
       }
     }
+
+    if (changed) {
+      drawVolume();
+    }
+    delay(8);
+  }
+}
+
+int Menu::run(const std::vector<std::string>& roms) {
+  volumeChanged_ = false;
+  if (roms.empty()) {
+    drawNoRoms();
+    uint8_t last = pad_.scan();
+    for (;;) {
+      const uint8_t keys = pad_.scan();
+      if ((keys & kKeyA) && !(last & kKeyA)) {
+        break;
+      }
+      last = keys;
+      delay(10);
+    }
+    return -1;
+  }
