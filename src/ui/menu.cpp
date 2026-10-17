@@ -242,3 +242,20 @@ void Menu::runVolume() {
       }
     } else {
       held = 0;
+    }
+
+    if (delta > 0) {
+      if (volume_ < 100) {
+        volume_ = static_cast<uint8_t>(volume_ + delta > 100 ? 100
+                                                             : volume_ + delta);
+        changed = true;
+        volumeChanged_ = true;
+      }
+    } else if (delta < 0) {
+      if (volume_ > 0) {
+        const int next = static_cast<int>(volume_) + delta;
+        volume_ = static_cast<uint8_t>(next < 0 ? 0 : next);
+        changed = true;
+        volumeChanged_ = true;
+      }
+    }
