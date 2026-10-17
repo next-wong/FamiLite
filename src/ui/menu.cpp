@@ -191,3 +191,17 @@ void Menu::drawVolume() {
   if (barWidth > 0) {
     canvas_.fillRect(24, 136, barWidth, 22, kColAccent);
   }
+
+  canvas_.drawText(centeredX("UP/DN ADJUST", 2), 190, "UP/DN ADJUST", kColText,
+                   kColBg, 2);
+  canvas_.drawText(centeredX("A/B BACK", 2), 212, "A/B BACK", kColMuted, kColBg,
+                   2);
+  canvas_.present(lcd_);
+}
+
+void Menu::runVolume() {
+  drawVolume();
+  uint8_t last = pad_.scan();
+  uint8_t held = 0;
+  uint32_t start = 0;
+  uint32_t lastRepeat = 0;
