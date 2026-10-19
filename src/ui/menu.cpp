@@ -294,3 +294,31 @@ int Menu::run(const std::vector<std::string>& roms) {
     const uint8_t edge = static_cast<uint8_t>(keys & ~lastKeys);
     lastKeys = keys;
     const uint32_t now = millis();
+
+    bool up = false;
+    bool down = false;
+    if (keys & kKeyUp) {
+      if (edge & kKeyUp) {
+        up = true;
+        navKey_ = kKeyUp;
+        navStart_ = now;
+        navLast_ = now;
+      } else if (navKey_ == kKeyUp && now - navStart_ > 380 &&
+                 now - navLast_ > 110) {
+        up = true;
+        navLast_ = now;
+      }
+    } else if (keys & kKeyDown) {
+      if (edge & kKeyDown) {
+        down = true;
+        navKey_ = kKeyDown;
+        navStart_ = now;
+        navLast_ = now;
+      } else if (navKey_ == kKeyDown && now - navStart_ > 380 &&
+                 now - navLast_ > 110) {
+        down = true;
+        navLast_ = now;
+      }
+    } else {
+      navKey_ = 0;
+    }
