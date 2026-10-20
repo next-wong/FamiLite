@@ -361,3 +361,5 @@ int Menu::run(const std::vector<std::string>& roms) {
     delay(8);
   }
 }
+
+}  // namespace fam
