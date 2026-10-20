@@ -348,3 +348,16 @@ int Menu::run(const std::vector<std::string>& roms) {
     if (edge & kKeyA) {
       return selected;
     }
+
+    if (selected < top) {
+      top = selected;
+    }
+    if (selected >= top + kVisibleRows) {
+      top = selected - kVisibleRows + 1;
+    }
+    if (dirty) {
+      drawList(roms, selected, top);
+    }
+    delay(8);
+  }
+}
