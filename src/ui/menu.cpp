@@ -322,3 +322,29 @@ int Menu::run(const std::vector<std::string>& roms) {
     } else {
       navKey_ = 0;
     }
+
+    bool dirty = false;
+    if (up && selected > 0) {
+      --selected;
+      dirty = true;
+    }
+    if (down && selected + 1 < static_cast<int>(roms.size())) {
+      ++selected;
+      dirty = true;
+    }
+    if (edge & kKeyB) {
+      if (selected + kVisibleRows < static_cast<int>(roms.size())) {
+        selected += kVisibleRows;
+      } else {
+        selected = 0;
+      }
+      dirty = true;
+    }
+    if (edge & kKeySelect) {
+      runVolume();
+      lastKeys = pad_.scan();
+      dirty = true;
+    }
+    if (edge & kKeyA) {
+      return selected;
+    }
