@@ -32,3 +32,5 @@ class Shell {
   uint8_t volume_ = 80;
   Menu menu_;
 };
+
+}  // namespace fam
