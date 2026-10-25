@@ -25,3 +25,15 @@ void Shell::loadVolume() {
     volume_ = 100;
   }
 }
+
+void Shell::saveVolume() {
+  Preferences prefs;
+  if (prefs.begin("familite", false)) {
+    prefs.putUChar("vol", volume_);
+    prefs.end();
+  }
+}
+
+void Shell::run() {
+  Serial.begin(115200);
+  delay(50);
