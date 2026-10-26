@@ -37,3 +37,17 @@ void Shell::saveVolume() {
 void Shell::run() {
   Serial.begin(115200);
   delay(50);
+
+  loadVolume();
+  pad_.begin();
+  lcd_.begin();
+  canvas_.begin();
+  audio_.begin();
+  audio_.setVolume(volume_);
+
+  menu_.drawSplash();
+  delay(900);
+
+  while (!store_.begin()) {
+    menu_.drawError("SD CARD ERROR", "INSERT FAT32 CARD AND PRESS A");
+  }
