@@ -67,3 +67,21 @@ void Shell::run() {
     delay(20);
   }
 }
+
+void Shell::playGame(const std::string& romPath) {
+  menu_.drawLoading(romPath);
+
+  size_t romSize = 0;
+  std::string error;
+  uint8_t* romData = store_.loadRom(romPath, romSize, &error);
+  if (romData == nullptr) {
+    menu_.drawError("LOAD FAILED", error.empty() ? "cannot read rom" : error);
+    return;
+  }
+
+  System* machine = new (std::nothrow) System();
+  if (machine == nullptr) {
+    releaseBig(romData);
+    menu_.drawError("LOAD FAILED", "out of memory");
+    return;
+  }
