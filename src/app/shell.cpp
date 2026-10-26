@@ -51,3 +51,19 @@ void Shell::run() {
   while (!store_.begin()) {
     menu_.drawError("SD CARD ERROR", "INSERT FAT32 CARD AND PRESS A");
   }
+
+  for (;;) {
+    const std::vector<std::string> roms = store_.listRoms();
+    const int choice = menu_.run(roms);
+    if (menu_.volumeChanged()) {
+      audio_.setVolume(volume_);
+      saveVolume();
+    }
+    if (choice >= 0 && choice < static_cast<int>(roms.size())) {
+      audio_.setVolume(volume_);
+      playGame(roms[choice]);
+      saveVolume();
+    }
+    delay(20);
+  }
+}
