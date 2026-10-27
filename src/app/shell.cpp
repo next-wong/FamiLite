@@ -85,3 +85,15 @@ void Shell::playGame(const std::string& romPath) {
     menu_.drawError("LOAD FAILED", "out of memory");
     return;
   }
+
+  machine->setAudioRate(board::kAudioRate);
+  if (!machine->loadRom(romData, romSize, &error)) {
+    delete machine;
+    menu_.drawError("LOAD FAILED", error.empty() ? "invalid rom" : error);
+    return;
+  }
+
+  if (machine->cart().hasBattery()) {
+    store_.loadBattery(romPath, machine->cart().saveRam(),
+                       machine->cart().saveRamSize());
+  }
