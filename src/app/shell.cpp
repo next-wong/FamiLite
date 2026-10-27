@@ -97,3 +97,27 @@ void Shell::playGame(const std::string& romPath) {
     store_.loadBattery(romPath, machine->cart().saveRam(),
                        machine->cart().saveRamSize());
   }
+
+  lcd_.fill(0x0000);
+  audio_.flush();
+  machine->setPad(0);
+
+  constexpr int64_t kFramePeriodUs = 1000000 / 60;
+  int64_t nextFrame = esp_timer_get_time();
+  uint32_t comboStart = 0;
+  bool comboActive = false;
+
+  for (;;) {
+    const uint8_t keys = pad_.scan();
+    const bool combo =
+        (keys & (kKeySelect | kKeyStart)) == (kKeySelect | kKeyStart);
+    if (combo) {
+      if (!comboActive) {
+        comboActive = true;
+        comboStart = millis();
+      } else if (millis() - comboStart >= 700) {
+        break;
+      }
+    } else {
+      comboActive = false;
+    }
