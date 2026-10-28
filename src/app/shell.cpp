@@ -121,3 +121,27 @@ void Shell::playGame(const std::string& romPath) {
     } else {
       comboActive = false;
     }
+
+    machine->setPad(keys);
+    machine->runFrame();
+    lcd_.drawGameFrame(machine->video());
+    audio_.push(machine->audio(), machine->audioCount());
+
+    nextFrame += kFramePeriodUs;
+    const int64_t remain = nextFrame - esp_timer_get_time();
+    if (remain > 1500) {
+      const int32_t sleepMs = static_cast<int32_t>((remain - 1000) / 1000);
+      if (sleepMs > 0) {
+        vTaskDelay(pdMS_TO_TICKS(sleepMs));
+      }
+      const int64_t left = nextFrame - esp_timer_get_time();
+      if (left > 0) {
+        delayMicroseconds(static_cast<uint32_t>(left));
+      }
+    } else if (remain > 0) {
+      delayMicroseconds(static_cast<uint32_t>(remain));
+    } else {
+      nextFrame = esp_timer_get_time();
+      vTaskDelay(1);
+    }
+  }
