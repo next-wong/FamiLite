@@ -145,3 +145,19 @@ void Shell::playGame(const std::string& romPath) {
       vTaskDelay(1);
     }
   }
+
+  if (machine->cart().hasBattery()) {
+    store_.saveBattery(romPath, machine->cart().saveRam(),
+                       machine->cart().saveRamSize());
+  }
+
+  delete machine;
+  audio_.flush();
+  lcd_.fill(0x0000);
+
+  // 等待退出组合键松开，避免菜单误触发
+  while (pad_.scan() & (kKeySelect | kKeyStart)) {
+    delay(10);
+  }
+  delay(50);
+}
