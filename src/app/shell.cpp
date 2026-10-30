@@ -161,3 +161,5 @@ void Shell::playGame(const std::string& romPath) {
   }
   delay(50);
 }
+
+}  // namespace fam
