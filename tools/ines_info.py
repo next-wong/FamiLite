@@ -36,3 +36,38 @@ class RomInfo:
     four_screen: bool
     nes2: bool
     file_size: int
+
+    @property
+    def prg_size(self) -> int:
+        return self.prg_banks * PRG_BANK_SIZE
+
+    @property
+    def chr_size(self) -> int:
+        return self.chr_banks * CHR_BANK_SIZE
+
+    @property
+    def chr_is_ram(self) -> bool:
+        return self.chr_banks == 0
+
+    @property
+    def expected_size(self) -> int:
+        header = HEADER_SIZE + (TRAINER_SIZE if self.trainer else 0)
+        return header + self.prg_size + self.chr_size
+
+    @property
+    def supported(self) -> bool:
+        return self.mapper in SUPPORTED_MAPPERS
+
+
+def parse_header(data: bytes, path: str = "<memory>") -> RomInfo:
+    if len(data) < HEADER_SIZE:
+        raise InesError(f"文件头不完整：只有 {len(data)} 字节，至少需要 {HEADER_SIZE} 字节")
+    if data[0:4] != MAGIC:
+        raise InesError("魔数不匹配，不是 iNES 镜像（缺少 NES\\x1a）")
+
+    flags6 = data[6]
+    flags7 = data[7]
+    nes2 = (flags7 & 0x0C) == 0x08
+    mapper = ((flags6 >> 4) & 0x0F) | (flags7 & 0xF0)
+    if nes2:
+        mapper |= (data[8] & 0x0F) << 8
