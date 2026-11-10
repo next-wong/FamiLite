@@ -71,3 +71,30 @@ def parse_header(data: bytes, path: str = "<memory>") -> RomInfo:
     mapper = ((flags6 >> 4) & 0x0F) | (flags7 & 0xF0)
     if nes2:
         mapper |= (data[8] & 0x0F) << 8
+
+    if flags6 & 0x08:
+        mirroring = "four-screen"
+    elif flags6 & 0x01:
+        mirroring = "vertical"
+    else:
+        mirroring = "horizontal"
+
+    return RomInfo(
+        path=path,
+        prg_banks=data[4],
+        chr_banks=data[5],
+        mapper=mapper,
+        mirroring=mirroring,
+        battery=bool(flags6 & 0x02),
+        trainer=bool(flags6 & 0x04),
+        four_screen=bool(flags6 & 0x08),
+        nes2=nes2,
+        file_size=len(data),
+    )
+
+
+def parse_file(path: Path) -> RomInfo:
+    with path.open("rb") as fp:
+        header = fp.read(HEADER_SIZE)
+    info = parse_header(header, str(path))
+    return replace(info, file_size=path.stat().st_size)
