@@ -98,3 +98,39 @@ def parse_file(path: Path) -> RomInfo:
         header = fp.read(HEADER_SIZE)
     info = parse_header(header, str(path))
     return replace(info, file_size=path.stat().st_size)
+
+
+def format_info(info: RomInfo) -> str:
+    lines = [
+        f"文件      : {info.path}",
+        f"格式      : {'NES 2.0' if info.nes2 else 'iNES'}",
+        f"Mapper    : {info.mapper}（{'支持' if info.supported else '不支持'}）",
+        f"PRG ROM   : {info.prg_size} 字节（{info.prg_banks} × 16KB）",
+        f"CHR       : {'CHR-RAM 8KB' if info.chr_is_ram else f'{info.chr_size} 字节（{info.chr_banks} × 8KB）'}",
+        f"镜像      : {info.mirroring}",
+        f"电池存档  : {'有' if info.battery else '无'}",
+        f"Trainer   : {'有' if info.trainer else '无'}",
+        f"文件大小  : {info.file_size} 字节（按文件头推算应为 {info.expected_size} 字节）",
+    ]
+    if info.file_size != info.expected_size:
+        lines.append("警告      : 文件大小与文件头不一致，可能被截断或包含额外数据")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="查看 iNES ROM 的头部信息")
+    parser.add_argument("roms", nargs="+", type=Path, help="一个或多个 .nes 文件")
+    args = parser.parse_args(argv)
+
+    exit_code = 0
+    for index, path in enumerate(args.roms):
+        if index:
+            print()
+        try:
+            info = parse_file(path)
+        except (OSError, InesError) as exc:
+            print(f"{path}: {exc}", file=sys.stderr)
+            exit_code = 1
+            continue
+        print(format_info(info))
+    return exit_code
