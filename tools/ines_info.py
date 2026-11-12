@@ -134,3 +134,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         print(format_info(info))
     return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
