@@ -58,3 +58,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--columns", type=int, default=16, help="每行显示的色块数")
     parser.add_argument("--no-color", action="store_true", help="只输出十六进制值")
     args = parser.parse_args(argv)
+
+    if args.columns <= 0:
+        parser.error("--columns 必须为正整数")
+
+    palette = load_palette()
+    print(render(palette, args.columns, not args.no_color))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
