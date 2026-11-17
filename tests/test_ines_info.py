@@ -35,3 +35,32 @@ def make_header(prg=2, chr_=1, mapper=0, vertical=True, battery=False,
     flags7 |= 0x08 if nes2 else 0x00
     tail = bytes([mapper_hi & 0x0F]) + bytes(7)
     return b"NES\x1a" + bytes([prg, chr_, flags6, flags7]) + tail
+
+
+class ParseHeaderTest(unittest.TestCase):
+    def test_nrom_vertical(self):
+        info = ines_info.parse_header(make_header())
+        self.assertEqual(info.prg_banks, 2)
+        self.assertEqual(info.chr_banks, 1)
+        self.assertEqual(info.mapper, 0)
+        self.assertEqual(info.mirroring, "vertical")
+        self.assertFalse(info.battery)
+        self.assertFalse(info.nes2)
+        self.assertTrue(info.supported)
+
+    def test_horizontal_mirroring(self):
+        info = ines_info.parse_header(make_header(vertical=False))
+        self.assertEqual(info.mirroring, "horizontal")
+
+    def test_four_screen_wins(self):
+        info = ines_info.parse_header(make_header(vertical=True, four_screen=True))
+        self.assertEqual(info.mirroring, "four-screen")
+        self.assertTrue(info.four_screen)
+
+    def test_mmc1_battery(self):
+        info = ines_info.parse_header(make_header(prg=8, chr_=0, mapper=1, battery=True))
+        self.assertEqual(info.mapper, 1)
+        self.assertTrue(info.battery)
+        self.assertTrue(info.chr_is_ram)
+        self.assertEqual(info.chr_size, 0)
+        self.assertTrue(info.supported)
