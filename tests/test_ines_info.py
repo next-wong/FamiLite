@@ -64,3 +64,34 @@ class ParseHeaderTest(unittest.TestCase):
         self.assertTrue(info.chr_is_ram)
         self.assertEqual(info.chr_size, 0)
         self.assertTrue(info.supported)
+
+    def test_uxrom_and_cnrom_and_axrom(self):
+        for mapper in (2, 3, 7):
+            info = ines_info.parse_header(make_header(mapper=mapper))
+            self.assertEqual(info.mapper, mapper)
+            self.assertTrue(info.supported)
+
+    def test_unsupported_mapper(self):
+        info = ines_info.parse_header(make_header(mapper=4))
+        self.assertEqual(info.mapper, 4)
+        self.assertFalse(info.supported)
+
+    def test_high_mapper_nibble(self):
+        info = ines_info.parse_header(make_header(mapper=0x52))
+        self.assertEqual(info.mapper, 0x52)
+
+    def test_nes2_extra_mapper_bits(self):
+        info = ines_info.parse_header(make_header(mapper=0x05, nes2=True, mapper_hi=0x01))
+        self.assertTrue(info.nes2)
+        self.assertEqual(info.mapper, 0x105)
+
+    def test_trainer_offsets_sizes(self):
+        info = ines_info.parse_header(make_header(prg=1, chr_=1, trainer=True))
+        self.assertTrue(info.trainer)
+        self.assertEqual(info.prg_size, 16384)
+        self.assertEqual(info.chr_size, 8192)
+        self.assertEqual(info.expected_size, 16 + 512 + 16384 + 8192)
+
+    def test_rejects_bad_magic(self):
+        with self.assertRaises(ines_info.InesError):
+            ines_info.parse_header(b"UNIF" + bytes(12))
