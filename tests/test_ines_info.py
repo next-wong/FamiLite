@@ -95,3 +95,11 @@ class ParseHeaderTest(unittest.TestCase):
     def test_rejects_bad_magic(self):
         with self.assertRaises(ines_info.InesError):
             ines_info.parse_header(b"UNIF" + bytes(12))
+
+    def test_rejects_truncated_header(self):
+        with self.assertRaises(ines_info.InesError):
+            ines_info.parse_header(b"NES\x1a" + bytes(6))
+
+
+if __name__ == "__main__":
+    unittest.main()
