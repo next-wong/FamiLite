@@ -37,3 +37,35 @@ class SourceHygieneTest(unittest.TestCase):
             with self.subTest(header=str(header.relative_to(ROOT))):
                 first_line = header.read_text(encoding="utf-8").splitlines()[0].strip()
                 self.assertEqual(first_line, "#pragma once")
+
+    def test_local_includes_resolve(self):
+        for path in source_files():
+            text = path.read_text(encoding="utf-8")
+            for target in LOCAL_INCLUDE_RE.findall(text):
+                with self.subTest(file=str(path.relative_to(ROOT)), include=target):
+                    candidate = (path.parent / target).resolve()
+                    self.assertTrue(candidate.is_file(), f"找不到头文件 {candidate}")
+
+    def test_no_duplicate_include(self):
+        for path in source_files():
+            text = path.read_text(encoding="utf-8")
+            lines = [line.strip() for line in text.splitlines()
+                     if line.strip().startswith("#include")]
+            duplicates = {line for line in lines if lines.count(line) > 1}
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertFalse(duplicates, f"重复包含: {duplicates}")
+
+
+class BoardProfileTest(unittest.TestCase):
+    def setUp(self):
+        self.text = (ROOT / "include" / "board_profile.h").read_text(encoding="utf-8")
+        self.pins = {name: int(value) for name, value in
+                     re.findall(r"constexpr\s+int\s+(k\w+)\s*=\s*(\d+)\s*;", self.text)
+                     if name in EXPECTED_PINS}
+
+    def test_all_pins_defined(self):
+        self.assertEqual(set(self.pins), EXPECTED_PINS)
+
+    def test_pins_unique(self):
+        values = list(self.pins.values())
+        self.assertEqual(len(values), len(set(values)), "存在重复分配的 GPIO")
