@@ -69,3 +69,34 @@ class BoardProfileTest(unittest.TestCase):
     def test_pins_unique(self):
         values = list(self.pins.values())
         self.assertEqual(len(values), len(set(values)), "存在重复分配的 GPIO")
+
+    def test_pins_exist_on_esp32s3(self):
+        for name, value in self.pins.items():
+            with self.subTest(pin=name):
+                self.assertIn(value, VALID_GPIO)
+
+    def test_panel_geometry(self):
+        width = int(re.search(r"kPanelWidth\s*=\s*(\d+)", self.text).group(1))
+        game_width = int(re.search(r"kGameWidth\s*=\s*(\d+)", self.text).group(1))
+        offset = int(re.search(r"kGameX\s*=\s*\(kPanelWidth\s*-\s*kGameWidth\)\s*/\s*(\d+)", self.text).group(1))
+        self.assertEqual(offset, 2)
+        self.assertEqual((width - game_width) % 2, 0)
+
+
+class RepositoryLayoutTest(unittest.TestCase):
+    TOP_LEVEL_FOLDERS = 10
+
+    def top_level_dirs(self) -> list[Path]:
+        return sorted(p for p in ROOT.iterdir()
+                      if p.is_dir() and p.name not in {".git", ".pio"})
+
+    def test_top_level_folder_count(self):
+        dirs = self.top_level_dirs()
+        self.assertEqual(len(dirs), self.TOP_LEVEL_FOLDERS,
+                         f"顶层目录数量应为 {self.TOP_LEVEL_FOLDERS}，实际为 {[d.name for d in dirs]}")
+
+    def test_readme_mentions_every_top_level_folder(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for directory in self.top_level_dirs():
+            with self.subTest(folder=directory.name):
+                self.assertIn(directory.name, readme)
