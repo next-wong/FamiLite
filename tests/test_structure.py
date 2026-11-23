@@ -100,3 +100,13 @@ class RepositoryLayoutTest(unittest.TestCase):
         for directory in self.top_level_dirs():
             with self.subTest(folder=directory.name):
                 self.assertIn(directory.name, readme)
+
+    def test_every_folder_has_tracked_content(self):
+        for directory in self.top_level_dirs():
+            with self.subTest(folder=directory.name):
+                files = [p for p in directory.rglob("*") if p.is_file()]
+                self.assertTrue(files, f"{directory.name} 是空目录，git 不会跟踪")
+
+
+if __name__ == "__main__":
+    unittest.main()
