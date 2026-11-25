@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  host-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 运行宿主侧自检
+        run: python -m unittest discover -s tests -v
+
+      - name: 校验工具脚本入口
+        run: |
+          python tools/ines_info.py --help
+          python tools/palette_preview.py --no-color
