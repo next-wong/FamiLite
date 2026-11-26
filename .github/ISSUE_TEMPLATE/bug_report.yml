@@ -1,0 +1,58 @@
+name: Bug 反馈
+description: 固件行为异常、画面或声音出错、加载失败等
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先确认 ROM 是 iNES 格式，并用 `python tools/ines_info.py <rom>` 查看过 Mapper。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象描述
+      description: 发生了什么？和预期有什么不同？
+      placeholder: 例如：进入游戏后背景滚动错位，角色移动时画面抖动。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 烧录固件（commit / 版本号）
+        2. 在菜单选择 xxx.nes
+        3. 进入游戏后按 START
+    validations:
+      required: true
+  - type: input
+    id: rom-info
+    attributes:
+      label: ROM 信息
+      description: 游戏名称 + Mapper + PRG/CHR 容量（tools/ines_info.py 的输出）
+      placeholder: "例如：Contra (U)  Mapper 2  PRG 128KB  CHR 128KB"
+  - type: dropdown
+    id: board
+    attributes:
+      label: 开发板 / PSRAM 类型
+      options:
+        - ESP32-S3-DevKitC-1 N16R8（qio_opi）
+        - ESP32-S3 N8R2 / N16R2（qio_qspi）
+        - 其他（在下方补充）
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 串口日志
+      description: 把 `pio device monitor -b 115200` 的输出贴在这里（可先调高 CORE_DEBUG_LEVEL）
+      render: text
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 自查
+      options:
+        - label: 已确认使用的是仓库最新代码
+          required: true
+        - label: 已搜索过现有 issue，没有重复
+          required: true
