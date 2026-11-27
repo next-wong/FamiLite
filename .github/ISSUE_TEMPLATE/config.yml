@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 构建与烧录问题
+    url: https://github.com/next-wong/FamiLite/blob/main/docs/build.md
+    about: 编译报错、烧录失败、白屏重启等问题，请先看这里。
+  - name: 常见问题
+    url: https://github.com/next-wong/FamiLite/blob/main/docs/faq.md
+    about: 支持哪些 Mapper、存档位置、如何自定义接线。
