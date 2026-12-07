@@ -32,3 +32,47 @@ Shell::playGame
 ```
 
 `Shell` 主循环用 `esp_timer_get_time()` 把节奏固定在约 60 FPS，每帧把帧缓冲推给 `Lcd`、把采样写入 `AudioOut` 的环形缓冲，由独立任务负责 I2S 发送。
+
+## 关键模块
+
+### CPU（`src/emu/cpu`）
+
+- 256 项静态指令表，启动时由 `prepareTable()` 一次性展开，解释执行。
+- 覆盖全部官方指令与常用非官方指令（LAX/SAX/DCP/ISC/SLO/RLA/SRE/RRA/ANC/ALR/ARR/SBX）。
+- 页面跨越时补周期，支持 NMI/IRQ/BRK 与 B 标志压栈。
+
+### PPU（`src/emu/ppu`）
+
+- 逐扫描线渲染：`renderLine(y)` 生成一行背景与精灵像素，写入 256×240 帧缓冲。
+- 维护 `v/t` 滚动寄存器、fine X 滚动、背景取数移位、8×8/8×16 精灵与精灵 0 命中。
+- VBlank 在 241 行置位并驱动 NMI 边沿；`readRegister`/`writeRegister` 处理 `$2000-$2007`。
+
+### APU（`src/emu/apu`）
+
+- 双脉冲、三角、噪声四个通道，帧序列器按 4/5 步模式驱动包络、长度计数、扫频。
+- 以 CPU 时钟累加器降采样到 16 kHz，输出带直流消除的单声道采样。
+- 帧 IRQ 通过 `System::irqActive()` 反馈给 CPU。
+
+### 卡带（`src/emu/cart`）
+
+- 解析 16 字节 iNES 头，兼容 NES 2.0 标识位；PRG/CHR 容量、镜像方式、电池存档、Trainer 均按头信息处理。
+- Mapper 0（NROM）、1（MMC1，串行移位写）、2（UxROM）、3（CNROM）、7（AxROM）。
+- CHR 为 0 时按 8KB CHR-RAM 处理，支持 `writeChr`。
+
+### 总线（`src/emu/system`）
+
+- CPU 地址空间：2KB RAM（镜像到 `$1FFF`）、PPU 寄存器、APU/IO、`$4014` OAM DMA、手柄移位寄存器、`$8000-$FFFF` PRG。
+- `$4016/$4017` 写 strobe 后串行移出按键状态，与真实手柄协议一致。
+
+## 内存策略
+
+- `common/memory.h` 的 `allocBig/releaseBig` 优先从 PSRAM 分配，失败时回退内部堆。
+- 帧缓冲（256×240×2 ≈ 120KB）、菜单画布与整份 ROM 都走这套分配。
+- `System` 对象本身用 `new (std::nothrow)` 放在堆上，避免占用主任务栈。
+
+## 硬件抽象
+
+- `lcd`：SPI2 80MHz，ST7789 横向 280×240，游戏画面在面板内水平居中（偏移 12 像素）。
+- `pad`：8 个独立按键，内部上拉，低电平有效，软件消抖并生成 `common/keys.h` 的位掩码。
+- `audio_out`：legacy I2S 驱动，16kHz/16bit/立体声，后台任务从环形缓冲取数。
+- `rom_store`：SPI3 挂载 SD，扫描根目录与 `/roms` 下的 `.nes`，同名 `.sav` 作为电池存档。
