@@ -76,3 +76,9 @@ Shell::playGame
 - `pad`：8 个独立按键，内部上拉，低电平有效，软件消抖并生成 `common/keys.h` 的位掩码。
 - `audio_out`：legacy I2S 驱动，16kHz/16bit/立体声，后台任务从环形缓冲取数。
 - `rom_store`：SPI3 挂载 SD，扫描根目录与 `/roms` 下的 `.nes`，同名 `.sav` 作为电池存档。
+
+## 已知取舍
+
+- PPU 以扫描线为单位渲染，不追求 dot 级精确时序，依赖逐 dot 效果的少数游戏会有画面偏差。
+- 未实现 DMC 通道与 Mapper 4（MMC3）等更复杂的扩展芯片。
+- 音频为单声道混音后复制到左右声道。
