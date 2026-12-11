@@ -30,3 +30,15 @@
 - `A`：进入游戏
 - `B`：翻页
 - `SELECT`：打开音量设置（掉电保存）
+
+## 游戏内如何退出？
+
+同时按住 `SELECT + START` 约 0.7 秒，保存电池存档后返回菜单。
+
+## 可以改成我自己的接线吗？
+
+可以。所有引脚集中在 `include/board_profile.h`，修改后重新编译即可。`examples/custom_board/board_profile.h` 是一份改好注释的模板。
+
+## 能移植到其他开发板吗？
+
+核心层（`src/emu`）不依赖 Arduino，理论上只需重写 `src/hal` 与 `include/board_profile.h`。目前只在 ESP32-S3 + ST7789 280×240 + MAX98357A 的组合上验证过。
