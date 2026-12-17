@@ -49,3 +49,8 @@
 
 - 按键扫描、SPI 总线与 SD 卡挂载可用，能列出 `.nes` 文件。
 - 建立 `include/board_profile.h`，引脚集中管理。
+
+## v0.1.0（2026-01）
+
+- 建立 PlatformIO 工程，跑通 ESP32-S3 最小固件与串口日志。
+- 搭好 `src/` 分层目录，确定核心层不依赖 Arduino 的约束。
