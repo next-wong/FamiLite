@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +19,8 @@ def load_module(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
+    # dataclasses 需要能在 sys.modules 中找到所属模块
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -99,6 +103,29 @@ class ParseHeaderTest(unittest.TestCase):
     def test_rejects_truncated_header(self):
         with self.assertRaises(ines_info.InesError):
             ines_info.parse_header(b"NES\x1a" + bytes(6))
+
+
+class ExpandPathsTest(unittest.TestCase):
+    def test_directory_is_scanned_recursively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "roms").mkdir()
+            (root / "roms" / "b.nes").write_bytes(b"")
+            (root / "roms" / "a.nes").write_bytes(b"")
+            (root / "roms" / "notes.txt").write_text("not a rom", encoding="utf-8")
+            (root / "top.nes").write_bytes(b"")
+            files = ines_info.expand_paths([root])
+            self.assertEqual(sorted(p.name for p in files), ["a.nes", "b.nes", "top.nes"])
+
+    def test_file_paths_pass_through(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rom = Path(tmp) / "game.nes"
+            rom.write_bytes(b"")
+            self.assertEqual(ines_info.expand_paths([rom]), [rom])
+
+    def test_empty_directory_returns_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(ines_info.expand_paths([Path(tmp)]), [])
 
 
 if __name__ == "__main__":
