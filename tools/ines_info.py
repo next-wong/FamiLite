@@ -3,6 +3,7 @@
 
 用法:
     python tools/ines_info.py roms/mario.nes [more.nes ...]
+    python tools/ines_info.py roms/            # 递归扫描目录下的 .nes
 """
 
 from __future__ import annotations
@@ -117,13 +118,26 @@ def format_info(info: RomInfo) -> str:
     return "\n".join(lines)
 
 
+def expand_paths(paths: list[Path]) -> list[Path]:
+    """把命令行传入的路径展开成 ROM 列表，目录会递归收集其中的 .nes 文件。"""
+    result: list[Path] = []
+    for path in paths:
+        if path.is_dir():
+            found = [p for p in path.rglob("*") if p.is_file() and p.suffix.lower() == ".nes"]
+            result.extend(sorted(found))
+        else:
+            result.append(path)
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="查看 iNES ROM 的头部信息")
-    parser.add_argument("roms", nargs="+", type=Path, help="一个或多个 .nes 文件")
+    parser.add_argument("roms", nargs="+", type=Path,
+                        help="一个或多个 .nes 文件，或包含 ROM 的目录")
     args = parser.parse_args(argv)
 
     exit_code = 0
-    for index, path in enumerate(args.roms):
+    for index, path in enumerate(expand_paths(args.roms)):
         if index:
             print()
         try:
