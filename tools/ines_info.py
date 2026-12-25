@@ -70,8 +70,13 @@ def parse_header(data: bytes, path: str = "<memory>") -> RomInfo:
     flags7 = data[7]
     nes2 = (flags7 & 0x0C) == 0x08
     mapper = ((flags6 >> 4) & 0x0F) | (flags7 & 0xF0)
+    prg_banks = data[4]
+    chr_banks = data[5]
     if nes2:
         mapper |= (data[8] & 0x0F) << 8
+        # NES 2.0 keeps the upper four bits of each bank count in byte 9.
+        prg_banks |= (data[9] & 0x0F) << 8
+        chr_banks |= (data[9] >> 4) << 8
 
     if flags6 & 0x08:
         mirroring = "four-screen"
@@ -82,8 +87,8 @@ def parse_header(data: bytes, path: str = "<memory>") -> RomInfo:
 
     return RomInfo(
         path=path,
-        prg_banks=data[4],
-        chr_banks=data[5],
+        prg_banks=prg_banks,
+        chr_banks=chr_banks,
         mapper=mapper,
         mirroring=mirroring,
         battery=bool(flags6 & 0x02),
