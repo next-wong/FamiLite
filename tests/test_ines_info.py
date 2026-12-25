@@ -29,7 +29,8 @@ ines_info = load_module("ines_info", MODULE_PATH)
 
 
 def make_header(prg=2, chr_=1, mapper=0, vertical=True, battery=False,
-                trainer=False, four_screen=False, nes2=False, mapper_hi=0):
+                trainer=False, four_screen=False, nes2=False, mapper_hi=0,
+                size_hi=0):
     flags6 = ((mapper & 0x0F) << 4)
     flags6 |= 0x01 if vertical else 0x00
     flags6 |= 0x02 if battery else 0x00
@@ -37,7 +38,7 @@ def make_header(prg=2, chr_=1, mapper=0, vertical=True, battery=False,
     flags6 |= 0x08 if four_screen else 0x00
     flags7 = mapper & 0xF0
     flags7 |= 0x08 if nes2 else 0x00
-    tail = bytes([mapper_hi & 0x0F]) + bytes(7)
+    tail = bytes([mapper_hi & 0x0F, size_hi & 0xFF]) + bytes(6)
     return b"NES\x1a" + bytes([prg, chr_, flags6, flags7]) + tail
 
 
@@ -88,6 +89,21 @@ class ParseHeaderTest(unittest.TestCase):
         info = ines_info.parse_header(make_header(mapper=0x05, nes2=True, mapper_hi=0x01))
         self.assertTrue(info.nes2)
         self.assertEqual(info.mapper, 0x105)
+
+    def test_nes2_extended_bank_counts(self):
+        info = ines_info.parse_header(make_header(prg=2, chr_=1, nes2=True, size_hi=0x21))
+        self.assertEqual(info.prg_banks, 2 + (1 << 8))
+        self.assertEqual(info.chr_banks, 1 + (2 << 8))
+        self.assertEqual(info.prg_size, info.prg_banks * 16384)
+        self.assertEqual(info.chr_size, info.chr_banks * 8192)
+        self.assertEqual(info.expected_size,
+                         16 + info.prg_size + info.chr_size)
+
+    def test_ines1_ignores_size_high_byte(self):
+        info = ines_info.parse_header(make_header(prg=2, chr_=1, nes2=False, size_hi=0xFF))
+        self.assertFalse(info.nes2)
+        self.assertEqual(info.prg_banks, 2)
+        self.assertEqual(info.chr_banks, 1)
 
     def test_trainer_offsets_sizes(self):
         info = ines_info.parse_header(make_header(prg=1, chr_=1, trainer=True))
